@@ -2,7 +2,7 @@
 // Usa window.QB (quebec 1.2.1): QB.drop recebe e valida o arquivo, QB.status mostra mensagens e erros.
 // Modo estrutural: Web Worker (compress-worker.js) com pdf-lib (MIT) + CompressionStream('deflate').
 // Modo imagens: PDF.js (Apache-2.0) renderiza cada página em <canvas>, JPEG via toBlob e reconstrução com pdf-lib (MIT).
-import { PRESETS, MAX_BYTES, formatBytes, reductionPercent, formatPercent, renderScale, friendlyError } from './compress-core.js?v=1';
+import { PRESETS, MAX_BYTES, formatBytes, reductionPercent, formatPercent, renderScale, friendlyError } from './compress-core.js?v=2';
 
 const WORKER_URL = new URL('./compress-worker.js?v=1', import.meta.url);
 const WORKER_READY_TIMEOUT = 30000;
@@ -149,7 +149,7 @@ export function mountCompressor({ getPdfjs }) {
     if (file) {
       const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
       if (!isPdf) showError(`${file.name}: selecione um arquivo PDF.`);
-      else if (file.size > MAX_BYTES) showError(`${file.name}: o arquivo excede 30 MB.`);
+      else if (file.size > MAX_BYTES) showError(`${file.name}: o arquivo excede 100 MB.`);
       else if (!file.size) showError(`${file.name}: o arquivo está vazio.`);
       else {
         st.file = file;
