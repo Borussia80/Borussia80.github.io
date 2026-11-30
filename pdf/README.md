@@ -16,7 +16,7 @@ Arquivos: `compress.js` (interface e modo imagens, carregado sob demanda), `comp
 
 - **Estrutural (preserva texto e vetores):** roda num Web Worker (módulo) com `pdf-lib`. Remove miniaturas (`/Thumb`) e dados privados de aplicativos (`/PieceInfo`), descarta objetos que não são alcançáveis a partir do trailer, comprime com `/FlateDecode` os streams sem filtro (via `CompressionStream('deflate')`, formato zlib) e grava com object streams. Favoritos, formulários e metadados são preservados.
 - **Imagens / escaneados (maior redução):** o PDF.js renderiza uma página por vez num `<canvas>`, que vira JPEG (`canvas.toBlob`) e é remontado com `pdf-lib`. Presets: Leve (150 DPI, 0,85), Equilibrado (120 DPI, 0,70) e Máximo (96 DPI, 0,55). O texto deixa de ser selecionável.
-- Interface com componentes quebec 1.2.0: `QB.drop` recebe e valida o arquivo (tipo, 30 MB, um por vez), `QB.status` mostra mensagens e erros, ícones do `icons.svg` (`compress`, `upload`, `download`, `check`).
+- Interface com componentes quebec 1.2.0: `QB.drop` recebe e valida o arquivo (tipo, 100 MB, um por vez), `QB.status` mostra mensagens e erros, ícones do `icons.svg` (`compress`, `upload`, `download`, `check`).
 - A barra mostra o progresso real (página X de Y ou conteúdo X de Y). O botão **Cancelar** interrompe o laço de páginas ou encerra o Worker (`worker.terminate()`).
 - Se o resultado não ficar menor, a interface avisa que o PDF já está otimizado e o download entrega o original.
 - Licenças: `pdf-lib` 1.17.1 (MIT) e `pdfjs-dist` 4.10.38 (Apache-2.0). Não há Ghostscript, qpdf nem dependências GPL/AGPL. O qpdf em WASM disponível exige `SharedArrayBuffer` (cabeçalhos COOP/COEP), que o GitHub Pages não oferece.
@@ -25,7 +25,8 @@ Não há conversão de arquivos Office, assinatura digital ou OCR. A edição de
 
 ## Limites e operação
 
-- Arquivos de até 30 MiB cada; até 300 páginas carregadas.
+- Arquivos de até 100 MiB cada; até 1.000 páginas carregadas no espaço de edição. A compressão não impõe limite de páginas.
+- Arquivos grandes e PDFs com muitas páginas dependem da memória disponível no dispositivo; em celulares, o processamento pode ser mais lento ou falhar por falta de memória.
 - Até 100 imagens por operação de exportação, para limitar o uso de memória do navegador.
 - Divisão em até 50 intervalos. PDFs protegidos por senha não são abertos.
 - Os resultados são baixados pelo navegador. A interface não armazena documentos nem usa servidor de processamento.
