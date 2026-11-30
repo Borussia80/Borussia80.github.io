@@ -14,8 +14,8 @@ const workflows = {
   read: ['Perguntar ao PDF', 'Carregue um PDF com texto selecionável e procure trechos por tema.'],
   compress: ['Comprimir PDF', 'Reduza o tamanho do PDF no navegador.']
 };
-const MAX_BYTES = 30 * 1024 * 1024;
-const MAX_PAGES = 300;
+const MAX_BYTES = 100 * 1024 * 1024;
+const MAX_PAGES = 1000;
 const MAX_IMAGES = 100;
 const STOP = new Set('a o as os de da do das dos e em no na nos nas um uma para por com sobre que qual quais como onde quando quanto é são foi ser ao aos à às eu me meu minha este esta esse essa documento pdf página pag parte diz fala informe explique resumo faça favor'.split(' '));
 
@@ -66,7 +66,7 @@ async function openCompressor() {
   section.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (compressor) return;
   try {
-    const { mountCompressor } = await import('./compress.js?v=2');
+    const { mountCompressor } = await import('./compress.js?v=3');
     compressor = mountCompressor({ getPdfjs: () => state.pdfjs });
   } catch (err) {
     window.QB?.status('cmpStatus', `Não foi possível carregar o compressor: ${err.message}. Confira sua conexão e atualize a página.`, 'error');
@@ -95,7 +95,7 @@ async function openTool(mode) {
   elements.files.accept = images ? 'image/png,image/jpeg,.png,.jpg,.jpeg' : 'application/pdf,.pdf';
   elements.files.multiple = !['split','pdfToPng','rotate','edit','read','extract','number'].includes(mode);
   elements.dropTitle.textContent = images ? 'Selecione imagens JPG ou PNG' : 'Selecione arquivos PDF';
-  elements.dropHint.textContent = `${images ? 'JPG ou PNG' : 'PDF'} até 30 MB por arquivo`;
+  elements.dropHint.textContent = `${images ? 'JPG ou PNG' : 'PDF'} até 100 MB por arquivo`;
   (elements.exportAll.querySelector('[data-qb-label]') || elements.exportAll).textContent = images ? 'Converter para PDF' : mode === 'edit' ? 'Baixar PDF editado' : mode === 'number' ? 'Baixar PDF numerado' : 'Baixar PDF';
   elements.exportAll.hidden = ['split','extract','pdfToPng','read'].includes(mode);
   elements.exportSelected.hidden = mode !== 'extract';
@@ -133,7 +133,7 @@ async function addFiles(files) {
   for (const file of files) {
     let reader;
     try {
-      if (file.size > MAX_BYTES) throw Error('excede 30 MB');
+      if (file.size > MAX_BYTES) throw Error('excede 100 MB');
       const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
       const image = /\.(png|jpe?g)$/i.test(file.name) || ['image/png','image/jpeg'].includes(file.type);
       if (!pdf && !image) throw Error('formato não aceito');
