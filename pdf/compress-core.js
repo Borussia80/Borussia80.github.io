@@ -10,7 +10,7 @@ export const PRESETS = Object.freeze({
 
 // Limite de pixels por página renderizada (≈ 16,7 MP, teto seguro de canvas em navegadores móveis).
 export const MAX_CANVAS_PIXELS = 16_777_216;
-export const MAX_BYTES = 30 * 1024 * 1024;
+export const MAX_BYTES = 100 * 1024 * 1024;
 
 const number = (value, digits) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(value);
 
