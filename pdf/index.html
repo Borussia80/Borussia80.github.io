@@ -21,7 +21,7 @@
 <!-- /qb:head -->
   <link rel="stylesheet" href="./style.css?v=7">
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </head>
 <body class="qb">
 <!-- qb:header active="pdf" -->
@@ -76,7 +76,8 @@
       <input type="file" id="files" accept="application/pdf,.pdf" multiple aria-label="Selecionar arquivos" aria-describedby="dropHint">
       <span class="qb-icon-tile" aria-hidden="true"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#upload"/></svg></span>
       <strong id="dropTitle">Selecione os PDFs</strong>
-      <p class="qb-help"><span class="qb-drop-link">Escolher arquivos</span> ou arraste para cá · <span id="dropHint">PDF até 30 MB por arquivo</span></p>
+      <p class="qb-help"><span class="qb-drop-link">Escolher arquivos</span> ou arraste para cá · <span id="dropHint">PDF até 100 MB por arquivo</span></p>
+      <p class="qb-help">Até 1.000 páginas no total. Arquivos grandes podem exigir mais memória e tempo, especialmente no celular.</p>
     </div>
     <div id="work" class="work" hidden>
       <div class="work-heading">
@@ -102,7 +103,8 @@
         <input type="file" id="cmpFile" accept="application/pdf,.pdf" aria-label="Selecionar PDF para comprimir" aria-describedby="cmpDropHint" disabled>
         <span class="qb-icon-tile" aria-hidden="true"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#upload"/></svg></span>
         <strong>Selecione um PDF</strong>
-        <p class="qb-help" id="cmpDropHint"><span class="qb-drop-link">Escolher arquivo</span> ou arraste para cá · PDF até 30 MB</p>
+        <p class="qb-help" id="cmpDropHint"><span class="qb-drop-link">Escolher arquivo</span> ou arraste para cá · PDF até 100 MB</p>
+        <p class="qb-help">Arquivos grandes podem exigir mais memória e tempo, especialmente no celular.</p>
       </div>
       <ul class="qb-files" id="cmpFiles" hidden><li class="qb-file"><span class="qb-move" aria-hidden="true"></span><span class="qb-file-ico" aria-hidden="true"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#doc"/></svg></span><div class="qb-file-name"><b id="cmpFileName"></b><span id="cmpFileSize"></span></div><span class="qb-file-state" id="cmpFileState">Pronto</span><button class="qb-icon-btn" id="cmpRemove" type="button" aria-label="Remover arquivo" title="Remover arquivo"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#close"/></svg></button></li></ul>
       <div class="qb-field" role="group" aria-labelledby="cmpModeLabel">
