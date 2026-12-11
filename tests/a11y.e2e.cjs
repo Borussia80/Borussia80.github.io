@@ -1,6 +1,6 @@
 // Auditoria automática de acessibilidade (axe-core, WCAG 2.1 A/AA) das ferramentas novas.
 // Uso: npm install --no-save --no-package-lock axe-core@4.14.1 && node tests/a11y.e2e.cjs
-//      Sem internet: CDN_MIRROR=<node_modules com sortablejs@1.15.7>.
+//      Sem internet: CDN_MIRROR=<node_modules com sortablejs@1.15.7 e hash-wasm@4.13.0>.
 // O axe-core (MPL-2.0) só roda aqui, no teste; não é publicado no site.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,7 +17,13 @@ const PAGINAS = [
     estados: [async p => {}, async p => { await p.click('#opcoes summary'); }] },
   { nome: 'eisenhower', url: '/eisenhower/', pronto: 'html[data-eis-pronto="1"]', init: EXEMPLO_EIS,
     estados: [async p => {}, async p => { await p.locator('#q2-l .eis-item').focus(); await p.keyboard.press('Enter'); },
-      async p => { await p.click('#limpar'); }] }
+      async p => { await p.click('#limpar'); }] },
+  { nome: 'hash-senha', url: '/hash-senha/', pronto: 'html[data-hs-pronto="1"]',
+    estados: [async p => {}, async p => {
+      await p.click('#parametros summary'); await p.click('#pepper-box summary');
+      await p.fill('#senha', 'teste'); await p.click('#gerar'); await p.waitForSelector('#resultado:not([hidden])', { timeout: 30000 });
+      await p.click('#levar'); await p.fill('#c-senha', 'errada'); await p.click('#conferir');
+      await p.waitForFunction(() => /confere/i.test(document.getElementById('status-conferir').textContent), null, { timeout: 30000 }); }] }
 ];
 
 (async () => {
@@ -43,6 +49,6 @@ const PAGINAS = [
     }
     if (falhas.length) { console.error([...new Set(falhas)].join('\n')); }
     assert.equal(falhas.length, 0, `${falhas.length} violações de acessibilidade`);
-    console.log(`Acessibilidade (axe-core, WCAG 2.1 AA): ${verificacoes} verificações em 2 ferramentas, 2 temas, 2 larguras: sem violações`);
+    console.log(`Acessibilidade (axe-core, WCAG 2.1 AA): ${verificacoes} verificações em ${PAGINAS.length} ferramentas, 2 temas, 2 larguras: sem violações`);
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e.message); process.exit(1); });

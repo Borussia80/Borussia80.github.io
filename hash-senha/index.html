@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hash de senha | quebec</title>
+  <meta name="description" content="Gere e confira hashes de senha com Argon2id, scrypt, bcrypt ou PBKDF2, com salt aleatório e pepper opcional, no navegador.">
+  <link rel="canonical" href="https://ferramentas.quebec.com.br/hash-senha/">
+  <!-- Beta (burn-in): fora do catálogo e dos buscadores até o aceite. -->
+  <meta name="robots" content="noindex">
+  <!-- qb:head -->
+<script>(function(){var s;try{s=localStorage.getItem('qb-theme')}catch(e){}document.documentElement.setAttribute('data-theme',s==='light'||s==='dark'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/quebec/logos/favicon_16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/quebec/logos/favicon_32.png">
+<link rel="apple-touch-icon" href="/assets/quebec/logos/apple-touch-icon.png">
+<meta name="theme-color" content="#F7F9FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08131F" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="/assets/quebec/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/quebec/fonts/TeXGyreAdventor-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/quebec/tokens.css?v=1.2.1">
+<link rel="stylesheet" href="/assets/quebec/bundle.css?v=1.2.1">
+<script src="/assets/quebec/quebec.js?v=1.2.1" defer></script>
+<!-- /qb:head -->
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body class="qb">
+<!-- qb:header active="" -->
+<a class="qb-btn qb-btn--primary qb-skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="qb-header-wrap">
+  <header class="qb-header"><div class="qb-container">
+    <a class="qb-brand" href="/" aria-label="quebec ferramentas, início"><img class="qb-only-light" src="/assets/quebec/logos/nome_quebec.svg" alt="quebec" width="76" height="28"><img class="qb-only-dark" src="/assets/quebec/logos/nome_quebec_branco.svg" alt="quebec" width="76" height="28"><span class="qb-sub">ferramentas</span></a>
+    <nav class="qb-nav" aria-label="Principal"><a href="/">Catálogo</a><a href="/pdf/">PDF</a><a href="/diceware/">Diceware</a><a href="/senhas/">Senhas</a><a href="/unidades/">Unidades</a><a href="/diagramas/">Diagramas</a><a href="/3d/">3D</a></nav>
+    <button class="qb-menu-btn" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu"><span class="i-open"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#menu"/></svg></span><span class="i-close"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#close"/></svg></span></button>
+  </div></header>
+  <nav class="qb-mobile-nav" id="menu-celular" aria-label="Principal (celular)" hidden><a href="/">Catálogo</a><a href="/pdf/">PDF</a><a href="/diceware/">Diceware</a><a href="/senhas/">Senhas</a><a href="/unidades/">Unidades</a><a href="/diagramas/">Diagramas</a><a href="/3d/">3D</a></nav>
+</div>
+<!-- /qb:header -->
+
+<main class="qb-page" id="conteudo" data-qb-accent="ciano">
+  <div class="qb-page-head">
+    <p class="qb-eyebrow">// segurança · ferramenta local <span class="qb-badge qb-badge--brand">beta</span></p>
+    <h1 class="display-lg">Hash de senha</h1>
+    <p class="qb-lead body-lg">Gere e confira hashes de senha com Argon2id, scrypt, bcrypt ou PBKDF2, com salt aleatório e pepper opcional. A senha não sai do seu dispositivo.</p>
+  </div>
+
+  <form class="qb-panel" id="gerar-form" novalidate>
+    <h2 class="h3 hs-titulo"><svg class="qb-i qb-accent-text" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#hash"/></svg>Gerar hash</h2>
+
+    <div class="qb-field">
+      <label class="qb-label" for="senha">Senha</label>
+      <div class="hs-linha">
+        <input class="qb-control qb-control--mono" id="senha" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="senha-ajuda">
+        <button class="qb-btn qb-btn--secondary hs-mostrar" type="button" data-alvo="senha" aria-pressed="false"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#eye"/></svg><span>Mostrar</span></button>
+      </div>
+      <p class="qb-help hs-ajuda" id="senha-ajuda">Use uma senha de teste. Para guardar senhas de verdade, use um gerenciador de senhas.</p>
+    </div>
+
+    <fieldset class="qb-fieldset">
+      <legend>Algoritmo</legend>
+      <div class="qb-chips" role="group" aria-label="Algoritmo" id="algoritmos">
+        <button class="qb-chip" type="button" data-alg="argon2id" aria-pressed="true">Argon2id <span class="qb-count" aria-hidden="true">recomendado</span></button>
+        <button class="qb-chip" type="button" data-alg="scrypt" aria-pressed="false">scrypt</button>
+        <button class="qb-chip" type="button" data-alg="bcrypt" aria-pressed="false">bcrypt</button>
+        <button class="qb-chip" type="button" data-alg="pbkdf2" aria-pressed="false">PBKDF2</button>
+      </div>
+      <p class="qb-note hs-desc" id="alg-desc" aria-live="polite"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#info"/></svg><span></span></p>
+    </fieldset>
+
+    <details class="qb-disclosure" id="parametros">
+      <summary>Parâmetros <span class="hs-resumo" id="param-resumo"></span></summary>
+      <div class="hs-params" data-para="argon2id">
+        <div class="qb-row2">
+          <div class="qb-field"><label class="qb-label" for="a-m">Memória (MiB, 1 a 256)</label><input class="qb-control" id="a-m" type="number" min="1" max="256" step="1" inputmode="numeric"></div>
+          <div class="qb-field"><label class="qb-label" for="a-t">Iterações (1 a 10)</label><input class="qb-control" id="a-t" type="number" min="1" max="10" step="1" inputmode="numeric"></div>
+        </div>
+        <div class="qb-row2">
+          <div class="qb-field"><label class="qb-label" for="a-p">Paralelismo (1 a 4)</label><input class="qb-control" id="a-p" type="number" min="1" max="4" step="1" inputmode="numeric"></div>
+          <div class="qb-field"><label class="qb-label" for="a-len">Tamanho do hash (bytes)</label><input class="qb-control" id="a-len" type="number" min="16" max="64" step="1" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="hs-params" data-para="scrypt" hidden>
+        <div class="qb-row2">
+          <div class="qb-field"><label class="qb-label" for="s-ln">Custo N, como potência de 2 (10 a 18)</label><input class="qb-control" id="s-ln" type="number" min="10" max="18" step="1" inputmode="numeric"></div>
+          <div class="qb-field"><label class="qb-label" for="s-r">Tamanho do bloco r (1 a 16)</label><input class="qb-control" id="s-r" type="number" min="1" max="16" step="1" inputmode="numeric"></div>
+        </div>
+        <div class="qb-row2">
+          <div class="qb-field"><label class="qb-label" for="s-p">Paralelismo p (1 a 10)</label><input class="qb-control" id="s-p" type="number" min="1" max="10" step="1" inputmode="numeric"></div>
+          <div class="qb-field"><label class="qb-label" for="s-len">Tamanho do hash (bytes)</label><input class="qb-control" id="s-len" type="number" min="16" max="64" step="1" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="hs-params" data-para="bcrypt" hidden>
+        <div class="qb-field"><label class="qb-label" for="b-custo">Custo (4 a 16; cada ponto dobra o tempo)</label><input class="qb-control" id="b-custo" type="number" min="4" max="16" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="hs-params" data-para="pbkdf2" hidden>
+        <div class="qb-row2">
+          <div class="qb-field"><label class="qb-label" for="k-i">Iterações (HMAC-SHA256)</label><input class="qb-control" id="k-i" type="number" min="1000" max="10000000" step="1000" inputmode="numeric"></div>
+          <div class="qb-field"><label class="qb-label" for="k-len">Tamanho do hash (bytes)</label><input class="qb-control" id="k-len" type="number" min="16" max="64" step="1" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="qb-field hs-salt">
+        <label class="qb-label" for="salt-bytes">Salt aleatório</label>
+        <span class="qb-select"><select class="qb-control" id="salt-bytes">
+          <option value="8">8 bytes (64 bits)</option>
+          <option value="16" selected>16 bytes (128 bits), recomendado</option>
+          <option value="32">32 bytes (256 bits)</option>
+        </select></span>
+        <p class="qb-help hs-ajuda" id="salt-ajuda" hidden>O bcrypt usa sempre 16 bytes (128 bits) de salt.</p>
+      </div>
+      <p class="qb-note hs-aviso" id="avisos" hidden><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#alert"/></svg><span></span></p>
+      <div class="qb-actions"><button class="qb-btn qb-btn--ghost qb-btn--sm" type="button" id="restaurar"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#undo"/></svg>Restaurar padrão OWASP</button></div>
+    </details>
+
+    <details class="qb-disclosure" id="pepper-box">
+      <summary>Pepper (opcional) <span class="hs-resumo" id="pepper-resumo">sem pepper</span></summary>
+      <p class="qb-help hs-texto">O pepper é um segredo único do sistema, guardado <strong>fora</strong> do banco de dados (cofre de segredos, HSM, KMS ou variável de ambiente protegida). Quem copiar só o banco não consegue testar senhas sem ele. Ele não aparece no hash: para conferir, é preciso informá-lo de novo.</p>
+      <div class="qb-field">
+        <label class="qb-label" for="pepper">Pepper</label>
+        <div class="hs-linha">
+          <input class="qb-control qb-control--mono" id="pepper" type="text" autocomplete="off" spellcheck="false" placeholder="Deixe vazio para não usar">
+          <button class="qb-btn qb-btn--secondary" type="button" id="novo-pepper"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#key"/></svg>Gerar</button>
+        </div>
+      </div>
+      <p class="qb-help hs-ajuda">Argon2id usa o pepper no campo <em>secret</em> do próprio algoritmo. Nos outros, a senha passa antes por HMAC-SHA384 com o pepper, como recomenda o OWASP.</p>
+    </details>
+
+    <div class="qb-actions"><button class="qb-btn qb-btn--primary" type="submit" id="gerar"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#hash"/></svg>Gerar hash</button></div>
+    <p class="qb-status" id="status-gerar" role="status" aria-live="polite"></p>
+
+    <div class="hs-resultado" id="resultado" hidden>
+      <hr class="qb-divider">
+      <h3 class="h3">Resultado</h3>
+      <output class="qb-output hs-hash" id="hash" for="senha"></output>
+      <div class="qb-actions">
+        <button class="qb-btn qb-btn--secondary" type="button" id="copiar"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#copy"/></svg><span data-qb-label>Copiar hash</span></button>
+        <button class="qb-btn qb-btn--ghost" type="button" id="levar"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#check"/></svg>Conferir este hash</button>
+      </div>
+      <dl class="qb-kv hs-kv">
+        <dt>Algoritmo</dt><dd id="r-alg"></dd>
+        <dt>Parâmetros</dt><dd id="r-param"></dd>
+        <dt>Salt (hex)</dt><dd id="r-salt"></dd>
+        <dt>Pepper</dt><dd id="r-pepper"></dd>
+        <dt>Tempo neste aparelho</dt><dd id="r-tempo"></dd>
+      </dl>
+    </div>
+  </form>
+
+  <form class="qb-panel hs-painel" id="conferir-form" novalidate>
+    <h2 class="h3 hs-titulo"><svg class="qb-i qb-accent-text" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#check"/></svg>Conferir hash</h2>
+    <div class="qb-field">
+      <label class="qb-label" for="c-senha">Senha</label>
+      <div class="hs-linha">
+        <input class="qb-control qb-control--mono" id="c-senha" type="password" autocomplete="off" spellcheck="false">
+        <button class="qb-btn qb-btn--secondary hs-mostrar" type="button" data-alvo="c-senha" aria-pressed="false"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#eye"/></svg><span>Mostrar</span></button>
+      </div>
+    </div>
+    <div class="qb-field">
+      <label class="qb-label" for="c-hash">Hash</label>
+      <textarea class="qb-control qb-control--mono" id="c-hash" rows="3" spellcheck="false" autocomplete="off" placeholder="$argon2id$v=19$m=19456,t=2,p=1$…" aria-describedby="c-detectado"></textarea>
+      <p class="qb-help hs-ajuda" id="c-detectado">Aceita Argon2id, scrypt e PBKDF2-SHA256 no formato PHC, e bcrypt ($2a$, $2b$, $2y$).</p>
+    </div>
+    <div class="qb-field">
+      <label class="qb-label" for="c-pepper">Pepper usado ao gerar (se houver)</label>
+      <input class="qb-control qb-control--mono" id="c-pepper" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="qb-actions"><button class="qb-btn qb-btn--primary" type="submit" id="conferir">Conferir</button></div>
+    <p class="qb-status" id="status-conferir" role="status" aria-live="polite"></p>
+  </form>
+
+  <section class="hs-secao" aria-labelledby="praticas">
+    <h2 class="h2" id="praticas">Boas práticas para guardar senhas</h2>
+    <p class="hs-texto">Recomendações do NIST (SP 800-63B) e do OWASP (Password Storage Cheat Sheet), e o que esta ferramenta faz com cada uma.</p>
+    <div class="hs-tabela-wrap" tabindex="0" role="region" aria-labelledby="praticas">
+      <table class="hs-tabela">
+        <thead><tr><th scope="col">Requisito</th><th scope="col">Padrão recomendado (NIST / OWASP)</th><th scope="col">Nesta ferramenta</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Algoritmo de hash</th><td>Funções lentas de propósito, que custam memória ou CPU: Argon2id (preferido pelo OWASP), scrypt, bcrypt ou PBKDF2 com pelo menos 600.000 iterações de HMAC-SHA256.</td><td>Os quatro, já com os parâmetros mínimos do OWASP. Um aviso aparece se você baixar o custo.</td></tr>
+          <tr><th scope="row">Salt</th><td>Aleatório, único para cada senha, com no mínimo 32 bits (ideal 128 bits). Não é segredo: fica junto do hash.</td><td>128 bits da fonte criptográfica do navegador (<code>crypto.getRandomValues</code>), novo a cada hash e gravado dentro do próprio hash.</td></tr>
+          <tr><th scope="row">Pepper</th><td>Segredo extra guardado fora do banco de dados, por exemplo em HSM, KMS ou variável de ambiente protegida.</td><td>Opcional. Argon2id o usa como <em>secret</em>; os outros, por pré-hash HMAC-SHA384. Nunca vai para o hash.</td></tr>
+          <tr><th scope="row">Transmissão</th><td>Sempre por canal cifrado (TLS 1.2 ou superior), nunca em texto puro.</td><td>A página chega por HTTPS e a senha não é enviada a lugar nenhum: o cálculo é todo local.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="qb-help hs-texto">Num sistema real, o hash é calculado no servidor, depois de a senha chegar por TLS. Use esta página para aprender, comparar algoritmos, medir o custo no seu aparelho e gerar hashes para arquivos de configuração.</p>
+  </section>
+
+  <p class="qb-help">Nada é enviado ao servidor. Formato de saída: <a href="https://github.com/P-H-C/phc-string-format/blob/master/phc-sf-spec.md" target="_blank" rel="noopener noreferrer">PHC string</a> (bcrypt no formato <code>$2b$</code>). Motor: <a href="https://github.com/Daninet/hash-wasm" target="_blank" rel="noopener noreferrer">hash-wasm</a> 4.13.0 (MIT) para Argon2id, scrypt e bcrypt; PBKDF2 pela Web Crypto do navegador.</p>
+  <p class="qb-page-foot"><a href="/">← Voltar ao catálogo</a></p>
+</main>
+
+<!-- qb:footer -->
+<footer class="qb-footer"><div class="qb-container">
+  <div class="qb-foot-grid">
+    <div class="qb-foot-brand"><img src="/assets/quebec/logos/nome_quebec_branco.svg" alt="quebec" width="65" height="24"><p>Ferramentas e aplicativos de engenharia e software.</p></div>
+    <div><h2 class="qb-foot-title">// ferramentas</h2><ul><li><a href="/pdf/">Ferramentas PDF</a></li><li><a href="/diceware/">Diceware</a></li><li><a href="/senhas/">Senhas aleatórias</a></li><li><a href="/unidades/">Conversor de unidades</a></li><li><a href="/diagramas/">Editor de diagramas</a></li><li><a href="/3d/">Visualizador 3D</a></li></ul></div>
+    <div><h2 class="qb-foot-title">// apps</h2><ul><li><a href="https://klipper.quebec.com.br/" rel="noopener noreferrer">Klipper</a></li><li><span class="qb-soon">FlowCalc · em breve</span></li></ul></div>
+  </div>
+  <div class="qb-legal"><span>© <span data-qb-year>2026</span> quebec · Roberto Milet</span><div class="qb-theme" role="group" aria-label="Tema"><button type="button" data-qb-theme-set="system" aria-pressed="true"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#monitor"/></svg>Sistema</button><button type="button" data-qb-theme-set="light" aria-pressed="false"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#sun"/></svg>Claro</button><button type="button" data-qb-theme-set="dark" aria-pressed="false"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#moon"/></svg>Escuro</button></div></div>
+</div></footer>
+<!-- /qb:footer -->
+</body>
+</html>
