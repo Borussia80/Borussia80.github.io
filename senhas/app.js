@@ -14,13 +14,11 @@
     symbols: '!@#$%&*+-=?_'
   };
   const cryptoSource = globalThis.crypto;
-  function randomIndex(max) {
-    const range = 0x100000000;
-    const limit = range - range % max;
-    const sample = new Uint32Array(1);
-    do { cryptoSource.getRandomValues(sample); } while (sample[0] >= limit);
-    return sample[0] % max;
-  }
+  const health = document.getElementById('entropy-health');
+  const E = globalThis.QBEntropia;
+  // Cada bloco de 2304 bits passa pelo teste do polígono (lib/entropia-markov.js) antes de virar senha.
+  let source = null;
+  function randomIndex(max) { return source.inteiro(max); }
   function choose(chars) { return chars[randomIndex(chars.length)]; }
   function shuffle(chars) {
     for (let i = chars.length - 1; i > 0; i--) {
@@ -33,11 +31,12 @@
     status.textContent = value;
     status.classList.toggle('is-error', error);
   }
-  if (!cryptoSource || typeof cryptoSource.getRandomValues !== 'function') {
+  if (!cryptoSource || typeof cryptoSource.getRandomValues !== 'function' || !E) {
     form.querySelector('button[type=submit]').disabled = true;
     message('Este navegador não oferece geração criptográfica de números aleatórios.', true);
     return;
   }
+  source = E.criarFonteTestada({ crypto: cryptoSource });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const size = Number(length.value);
@@ -45,9 +44,27 @@
     if (!Number.isInteger(size) || size < 8 || size > 64) { message('Escolha de 8 a 64 caracteres.', true); return; }
     if (!selected.length) { message('Marque ao menos um tipo de caractere.', true); return; }
     const pool = selected.join('');
-    const chars = selected.map(choose);
-    while (chars.length < size) chars.push(choose(pool));
-    output.value = shuffle(chars);
+    const before = source.estado.blocos;
+    let result;
+    try {
+      source.descartar();
+      const chars = selected.map(choose);
+      while (chars.length < size) chars.push(choose(pool));
+      result = shuffle(chars);
+    } catch (error) {
+      if (!(error instanceof E.FalhaEntropia)) throw error;
+      output.value = '';
+      reveal.disabled = copy.disabled = true;
+      if (health) health.textContent = E.descrever(error.resultado);
+      message('A fonte aleatória do navegador foi reprovada no teste de saúde. Nenhuma senha foi gerada.', true);
+      return;
+    }
+    output.value = result;
+    if (health) {
+      const { blocos, reprovados, ultimo } = source.estado;
+      const used = blocos - before;
+      health.textContent = E.descrever(ultimo) + (used > 1 ? ` Blocos testados nesta senha: ${used}.` : '') + (reprovados ? ` Blocos descartados desde que a página abriu: ${reprovados}.` : '');
+    }
     output.type = 'password';
     revealLabel.textContent = 'Mostrar';
     reveal.setAttribute('aria-pressed', 'false');

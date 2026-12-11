@@ -1,7 +1,7 @@
-const CACHE_NAME = 'diceware-pwa-v14-quebec-1.2.1';
+const CACHE_NAME = 'diceware-pwa-v15-quebec-1.2.1';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './wordlists.js', './AUDITORIA-LISTAS.md',
-  './style.css?v=2',
+  './style.css?v=3', '../lib/entropia-markov.js?v=1',
   '../assets/quebec/tokens.css?v=1.2.1', '../assets/quebec/bundle.css?v=1.2.1',
   '../assets/quebec/quebec.js?v=1.2.1', '../assets/quebec/icons.svg?v=1.2.1',
   '../assets/quebec/fonts/Inter-400.woff2', '../assets/quebec/fonts/Inter-500.woff2',
