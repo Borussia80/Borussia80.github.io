@@ -25,6 +25,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock date-holidays@3.39.2
           node tools/build-feriados.mjs --check
+      - name: Teste de saúde da fonte aleatória (Markov / polígono)
+        run: node tests/entropia-markov.test.mjs
       - name: Motor de dias úteis
         run: node tests/dias-uteis.test.mjs
       - name: Matriz de Eisenhower (modelo)

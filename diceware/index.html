@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/assets/quebec/bundle.css?v=1.2.1">
 <script src="/assets/quebec/quebec.js?v=1.2.1" defer></script>
 <!-- /qb:head -->
-<link rel="stylesheet" href="./style.css?v=2">
+<link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body class="qb">
 <!-- qb:header active="diceware" -->
@@ -52,6 +52,7 @@
 </div>
 
 <p class="strength-line" id="strengthLine" hidden>Força: <strong id="strength">-</strong> · <span id="words">0</span> palavras · <span id="chars">0</span> caracteres</p>
+<p class="strength-line health-line" id="entropyHealth"></p>
 
 <div class="dice-area">
 <div class="dice-row" id="diceRow"></div>
@@ -111,6 +112,10 @@
 <p>Cada palavra é sorteada com o gerador aleatório criptográfico do navegador (<code>crypto.getRandomValues()</code>), com todas as palavras igualmente prováveis. A senha é gerada no seu aparelho e não é enviada a nenhum servidor. O que torna a senha forte é o número de palavras: com a lista completa, 6 palavras já passam de 77 bits; o padrão de 7 dá cerca de 90 bits.</p>
 </section>
 <section class="info">
+<h3>Teste de saúde da fonte aleatória</h3>
+<p>Antes de virar palavra, cada bloco de 2304 bits vindo de <code>crypto.getRandomValues()</code> passa pelo teste do polígono, proposto por David Johnston (<a href="https://doi.org/10.1007/978-3-031-80408-3_8" rel="noopener noreferrer">SPACE 2024</a>). O teste conta quantos bits são 1 e quantos pares de bits são 11 e, com um modelo de Markov de dois estados, estima a min-entropia por bit. O bloco só é usado se a estimativa for de pelo menos 0,5 bit por bit; se não for, é descartado. Dados aleatórios de boa qualidade ficam perto de 1 e não são reprovados na prática. O teste pega falhas grosseiras, como uma fonte travada ou enviesada, mas não prova que a senha é imprevisível: a saída de um gerador criptográfico passa nele mesmo que a semente esteja comprometida. A animação dos dados usa sorteios à parte e não consome esses bits.</p>
+</section>
+<section class="info">
 <h3>Como os dados funcionam</h3>
 <p>Cada palavra corresponde a uma combinação de dados: <strong id="diceInfo">5</strong> dados por palavra com a lista selecionada. As faces são lidas como um número na base 6, que aponta a palavra na lista. As listas embutidas têm exatamente 6⁵ = 7.776 ou 6⁴ = 1.296 palavras, então toda rolagem vale. Numa lista personalizada de outro tamanho, as rolagens que caem fora da lista são refeitas (<strong id="rejectInfo">0%</strong> nesta lista), o que mantém o sorteio justo.</p>
 </section>
@@ -142,6 +147,7 @@
 <!-- /qb:footer -->
 
 <script src="wordlists.js"></script>
+<script src="../lib/entropia-markov.js?v=1"></script>
 <script>
 // Listas locais: audit7776/audit1296 auditadas (ver AUDITORIA-LISTAS.md).
 const DEFAULT_LIST = 'audit7776';
@@ -196,20 +202,14 @@ function rollWord(){
   return { word: WORDS[index], faces };
 }
 
-// ─── RNG: inteiro uniforme em [0, max) com rejeição de amostragem ───
-// Espaço amostral de Uint32 = 2^32 (não 0xFFFFFFFF, que é 2^32 - 1).
-const UINT32_SPACE = 0x100000000;
-const RNG_BUF = new Uint32Array(1);
-
-function secureInt(max){
-  const limit = Math.floor(UINT32_SPACE / max) * max;
-  let x;
-  do {
-    crypto.getRandomValues(RNG_BUF);
-    x = RNG_BUF[0];
-  } while (x >= limit);
-  return x % max;
-}
+// ─── RNG: bits de crypto.getRandomValues testados em blocos de 2304 bits ───
+// Cada bloco passa pelo teste do polígono (modelo de Markov de dois estados, ../lib/entropia-markov.js)
+// antes de ser usado; bloco reprovado é descartado. Inteiro uniforme em [0, max) com rejeição.
+const FONTE = QBEntropia.criarFonteTestada({ crypto });
+function secureInt(max){ return FONTE.inteiro(max); }
+// A animação dos dados não precisa da fonte testada: usa crypto direto e não gasta os bits da senha.
+const ANIM_BUF = new Uint8Array(1);
+function animFace(){ do { crypto.getRandomValues(ANIM_BUF); } while (ANIM_BUF[0] >= 252); return ANIM_BUF[0] % 6 + 1; }
 
 const UI = {
   diceRow: document.getElementById('diceRow'),
@@ -221,6 +221,7 @@ const UI = {
   wordSlider: document.getElementById('wordSlider'),
   wordValue: document.getElementById('wordValue'),
   entropy: document.getElementById('entropy'),
+  health: document.getElementById('entropyHealth'),
   strength: document.getElementById('strength'),
   chars: document.getElementById('chars'),
   wordsStat: document.getElementById('words'),
@@ -257,7 +258,7 @@ function initDice(){
 async function animateRoll(finalFaces){
   DICE.forEach(d => d.classList.add('rolling'));
   for(let s=0; s<9; s++){
-    DICE.forEach(d => setDiceValue(d, secureInt(6)+1));
+    DICE.forEach(d => setDiceValue(d, animFace()));
     await new Promise(r => setTimeout(r, 70));
   }
   DICE.forEach((d, i) => {
@@ -318,6 +319,10 @@ async function generatePassword(){
   UI.status.classList.remove('visible');
 
   const chosen = [];
+  const blocosAntes = FONTE.estado.blocos;
+  let pass;
+  FONTE.descartar();
+  try {
   for(let i=0;i<count;i++){
     UI.status.textContent = `Rolando ${DICE_COUNT} dados para a palavra ${i+1}/${count}...`;
     UI.status.classList.add('visible');
@@ -332,11 +337,24 @@ async function generatePassword(){
     await new Promise(r=>setTimeout(r,350));
   }
 
-  const pass = applyRequirements(chosen).join(separator);
+  pass = applyRequirements(chosen).join(separator);
+  } catch (erro) {
+    if (!(erro instanceof QBEntropia.FalhaEntropia)) throw erro;
+    DICE.forEach(d => d.classList.remove('rolling'));
+    UI.passText.innerHTML = '<span class="password-placeholder">Nenhuma senha gerada</span>';
+    UI.status.textContent = 'A fonte aleatória do navegador foi reprovada no teste de saúde. Nenhuma senha foi gerada.';
+    UI.status.classList.add('visible');
+    UI.health.textContent = QBEntropia.descrever(erro.resultado);
+    UI.genBtn.disabled = false;
+    return;
+  }
   UI.passText.textContent = pass;
   UI.passBox.classList.add('active');
   UI.status.textContent = 'Senha gerada.';
   updateStats(chosen.length, pass.length);
+  const { blocos, reprovados, ultimo } = FONTE.estado;
+  const usados = blocos - blocosAntes;
+  UI.health.textContent = QBEntropia.descrever(ultimo) + (usados > 1 ? ` Blocos testados nesta senha: ${usados}.` : '') + (reprovados ? ` Blocos descartados desde que a página abriu: ${reprovados}.` : '');
   UI.genBtn.disabled = false;
   UI.copyBtn.disabled = false;
 }

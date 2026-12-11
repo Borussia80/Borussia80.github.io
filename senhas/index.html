@@ -19,7 +19,8 @@
 <link rel="stylesheet" href="/assets/quebec/bundle.css?v=1.2.1">
 <script src="/assets/quebec/quebec.js?v=1.2.1" defer></script>
 <!-- /qb:head -->
-  <script src="./app.js?v=2" defer></script>
+  <script src="/lib/entropia-markov.js?v=1" defer></script>
+  <script src="./app.js?v=3" defer></script>
 </head>
 <body class="qb">
 <!-- qb:header active="senhas" -->
@@ -70,7 +71,14 @@
       <button class="qb-btn qb-btn--secondary" id="copy" type="button" disabled><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=1.2.1#copy"/></svg><span data-qb-label>Copiar</span></button>
     </div>
     <p id="status" class="qb-status" role="status" aria-live="polite"></p>
+    <p id="entropy-health" class="qb-help"></p>
   </div>
+
+  <details class="qb-disclosure">
+    <summary>Teste de saúde da fonte aleatória</summary>
+    <p>Antes de virar senha, cada bloco de 2304 bits vindo de <code>crypto.getRandomValues()</code> passa pelo teste do polígono, proposto por David Johnston (<a href="https://doi.org/10.1007/978-3-031-80408-3_8" rel="noopener noreferrer">SPACE 2024</a>). O teste conta quantos bits são 1 e quantos pares de bits são 11. Com essas duas contagens, um modelo de Markov de dois estados estima a min-entropia por bit. O bloco só é usado se a estimativa for de pelo menos 0,5 bit por bit; se não for, é descartado e outro bloco é testado.</p>
+    <p>Dados aleatórios de boa qualidade ficam perto de 1 bit por bit e não são reprovados na prática. O teste existe para pegar falhas grosseiras, como uma fonte travada, enviesada ou com bits correlacionados. Ele não prova que a senha é imprevisível: a saída de um gerador criptográfico passa no teste mesmo que a semente dele esteja comprometida.</p>
+  </details>
 
   <p class="qb-help">A senha não é enviada ao servidor. Use um gerenciador de senhas para guardá-la.</p>
   <p class="qb-page-foot"><a href="/">← Voltar ao catálogo</a></p>
