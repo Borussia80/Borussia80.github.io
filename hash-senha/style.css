@@ -1,0 +1,44 @@
+/* Hash de senha — só o que é próprio desta ferramenta. Casca, campos e botões vêm de bundle.css (quebec 1.2.1). */
+
+.hs-titulo { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-6); }
+.hs-painel { margin-top: var(--space-6); }
+.hs-linha { display: flex; gap: var(--space-2); }
+.hs-linha > .qb-control { flex: 1; min-width: 0; }
+.hs-linha > .qb-btn { flex: none; }
+.hs-ajuda { margin: 0; }
+.hs-ajuda.is-erro { color: var(--danger); }
+.hs-desc { margin-top: var(--space-3); }
+.hs-desc svg { color: var(--accent); }
+.hs-texto { max-width: 70ch; }
+
+.qb-panel .qb-disclosure { margin-top: var(--space-4); }
+.hs-resumo { margin-left: auto; padding-left: var(--space-3); font: 400 13px/18px var(--font-mono); color: var(--text-muted); text-align: right; }
+.hs-params + .hs-salt, .hs-params .qb-row2 + .qb-row2 { margin-top: var(--space-4); }
+.hs-salt { margin-top: var(--space-4); }
+@media (min-width: 601px) { .hs-params .qb-row2 > .qb-field + .qb-field { margin-top: 0; } } /* lado a lado: sem o espaço de campo empilhado */
+.hs-aviso { margin-top: var(--space-4); color: var(--text); }
+.hs-aviso svg { color: var(--warning); }
+.hs-aviso.is-erro svg, .hs-aviso.is-erro { color: var(--danger); }
+.qb-disclosure .qb-actions { margin-top: var(--space-4); }
+
+.qb-btn[aria-busy="true"] { cursor: progress; }
+.hs-hash { min-height: 0; font-size: 15px; line-height: 22px; font-weight: 400; }
+.hs-kv { margin-top: var(--space-5); }
+.hs-kv dd { overflow-wrap: anywhere; }
+
+.hs-secao { margin-top: var(--space-12); }
+.hs-secao .h2 { margin: 0 0 var(--space-3); }
+.hs-tabela-wrap { overflow-x: auto; margin: var(--space-5) 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.hs-tabela-wrap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hs-tabela { width: 100%; min-width: 640px; border-collapse: collapse; font: 400 14px/21px var(--font-sans); }
+.hs-tabela th, .hs-tabela td { padding: var(--space-3) var(--space-4); text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
+.hs-tabela thead th { border-top: 0; background: var(--surface-sunken); font: 600 12px/16px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.hs-tabela tbody th { font-weight: 600; white-space: nowrap; }
+.hs-tabela td:last-child { color: var(--text-muted); }
+.hs-tabela code { font: 400 13px/1 var(--font-mono); }
+
+@media (max-width: 600px) {
+  .hs-resumo { display: none; }
+  .hs-kv { grid-template-columns: 1fr; gap: 0; }
+  .hs-kv dd { text-align: left; margin-bottom: var(--space-2); }
+}
