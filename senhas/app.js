@@ -7,31 +7,18 @@
   const copy = document.getElementById('copy');
   const status = document.getElementById('status');
   const revealLabel = (reveal.querySelector && reveal.querySelector('[data-qb-label]')) || reveal;
-  const sets = {
-    lower: 'abcdefghijklmnopqrstuvwxyz',
-    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-    digits: '0123456789',
-    symbols: '!@#$%&*+-=?_'
-  };
+  const core = globalThis.SenhasCore;
+  const sets = core && core.classes;
   const cryptoSource = globalThis.crypto;
   const health = document.getElementById('entropy-health');
   const E = globalThis.QBEntropia;
   // Cada bloco de 2304 bits passa pelo teste do polígono (lib/entropia-markov.js) antes de virar senha.
   let source = null;
-  function randomIndex(max) { return source.inteiro(max); }
-  function choose(chars) { return chars[randomIndex(chars.length)]; }
-  function shuffle(chars) {
-    for (let i = chars.length - 1; i > 0; i--) {
-      const j = randomIndex(i + 1);
-      [chars[i], chars[j]] = [chars[j], chars[i]];
-    }
-    return chars.join('');
-  }
   function message(value, error = false) {
     status.textContent = value;
     status.classList.toggle('is-error', error);
   }
-  if (!cryptoSource || typeof cryptoSource.getRandomValues !== 'function' || !E) {
+  if (!cryptoSource || typeof cryptoSource.getRandomValues !== 'function' || !E || !core) {
     form.querySelector('button[type=submit]').disabled = true;
     message('Este navegador não oferece geração criptográfica de números aleatórios.', true);
     return;
@@ -43,14 +30,10 @@
     const selected = Object.entries(sets).filter(([name]) => form.elements[name].checked).map(([, chars]) => chars);
     if (!Number.isInteger(size) || size < 8 || size > 64) { message('Escolha de 8 a 64 caracteres.', true); return; }
     if (!selected.length) { message('Marque ao menos um tipo de caractere.', true); return; }
-    const pool = selected.join('');
     const before = source.estado.blocos;
     let result;
     try {
-      source.descartar();
-      const chars = selected.map(choose);
-      while (chars.length < size) chars.push(choose(pool));
-      result = shuffle(chars);
+      result = core.gerarSenha(size, selected, source);
     } catch (error) {
       if (!(error instanceof E.FalhaEntropia)) throw error;
       output.value = '';
