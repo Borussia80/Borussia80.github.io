@@ -35,6 +35,15 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
           return count;
         });
         assert.equal(n, 1);
+        const bytes = await page.evaluate(async () => {
+          const doc = await PDFLib.PDFDocument.create(); doc.addPage();
+          return Array.from(await doc.save());
+        });
+        await page.click('[data-tool="compress"]');
+        await page.waitForSelector('#cmpFile:not([disabled])', { state: 'attached' });
+        await page.setInputFiles('#cmpFile', { name: 'teste.pdf', mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
+        await page.locator('#cmpRun').click();
+        await page.waitForSelector('#cmpResult:not([hidden])', { timeout: 30000 });
       }
       if (route === '/3d/') {
         // Exercita o mapa de importação e todos os carregadores, sem depender de GPU no CI.
