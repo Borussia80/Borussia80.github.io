@@ -148,6 +148,7 @@
 
 <script src="wordlists.js"></script>
 <script src="../lib/entropia-markov.js?v=1"></script>
+<script src="../lib/senhas-core.js?v=1"></script>
 <script>
 // Listas locais: audit7776/audit1296 auditadas (ver AUDITORIA-LISTAS.md).
 const DEFAULT_LIST = 'audit7776';
@@ -166,17 +167,14 @@ let WORDS = [], N = 0, bitsPerWord = 0, DICE_COUNT = 5;
 
 // Normaliza, remove duplicatas e recalcula toda a matemática derivada.
 function loadWordlist(raw){
-  const clean = [...new Set(
-    raw.map(w => w.trim().toLowerCase()).filter(Boolean)
-  )];
+  const clean = SenhasCore.normalizarLista(raw);
   if(clean.length < 2){ return false; }
 
   WORDS = clean;
-  N = WORDS.length;
-  bitsPerWord = Math.log2(N);
-  DICE_COUNT = 0;
-  let diceSpace = 1;
-  while (diceSpace < N) { diceSpace *= 6; DICE_COUNT++; }
+  const dados = SenhasCore.dadosLista(WORDS);
+  N = dados.tamanho;
+  bitsPerWord = dados.bitsPorPalavra;
+  DICE_COUNT = dados.quantidadeDados;
 
   document.title = 'Diceware | quebec';
   document.getElementById('listSizeInfo').textContent = N.toLocaleString('pt-BR');
@@ -194,19 +192,13 @@ function loadWordlist(raw){
 // Códigos que caem fora da lista são rejeitados e rolados novamente,
 // preservando a distribuição uniforme.
 function rollWord(){
-  let faces, index;
-  do {
-    faces = Array.from({length: DICE_COUNT}, () => secureInt(6) + 1);
-    index = faces.reduce((acc, f) => acc * 6 + (f - 1), 0);
-  } while (index >= N);
-  return { word: WORDS[index], faces };
+  return SenhasCore.rolarPalavra(WORDS, DICE_COUNT, FONTE);
 }
 
 // ─── RNG: bits de crypto.getRandomValues testados em blocos de 2304 bits ───
 // Cada bloco passa pelo teste do polígono (modelo de Markov de dois estados, ../lib/entropia-markov.js)
 // antes de ser usado; bloco reprovado é descartado. Inteiro uniforme em [0, max) com rejeição.
 const FONTE = QBEntropia.criarFonteTestada({ crypto });
-function secureInt(max){ return FONTE.inteiro(max); }
 // A animação dos dados não precisa da fonte testada: usa crypto direto e não gasta os bits da senha.
 const ANIM_BUF = new Uint8Array(1);
 function animFace(){ do { crypto.getRandomValues(ANIM_BUF); } while (ANIM_BUF[0] >= 252); return ANIM_BUF[0] % 6 + 1; }
@@ -278,7 +270,7 @@ const STRENGTH_TIERS = [
 function updateStats(wordCount, totalChars){
   // Apenas a entropia da seleção aleatória de palavras conta para a força.
   // Bits vindos de requisitos de site são deliberadamente excluídos.
-  const wordBits = wordCount * bitsPerWord;
+  const wordBits = SenhasCore.entropiaDiceware(wordCount, N);
   UI.entropy.textContent = wordBits.toFixed(1);
   UI.chars.textContent = totalChars;
   UI.wordsStat.textContent = wordCount;
@@ -286,28 +278,15 @@ function updateStats(wordCount, totalChars){
   document.getElementById('strengthLine').hidden = false;
 }
 
-const SPECIAL_CHARS = '!#$%&*+.:;?@';
-
 // Modificações puramente para compatibilidade com sites que exigem
 // regras de composição. Não aumentam a força fundamental da frase-senha
 // (NIST SP 800-63B desaconselha exigir essas regras).
 function applyRequirements(words){
-  const w = words.slice();
-  const pick = () => secureInt(w.length);
-
-  if(UI.reqUpper.checked){
-    const i = pick();
-    w[i] = w[i].charAt(0).toUpperCase() + w[i].slice(1);
-  }
-  if(UI.reqNumber.checked){
-    const i = pick();
-    w[i] += secureInt(10);
-  }
-  if(UI.reqSpecial.checked){
-    const i = pick();
-    w[i] += SPECIAL_CHARS[secureInt(SPECIAL_CHARS.length)];
-  }
-  return w;
+  return SenhasCore.aplicarRequisitos(words, {
+    maiuscula: UI.reqUpper.checked,
+    numero: UI.reqNumber.checked,
+    simbolo: UI.reqSpecial.checked
+  }, FONTE);
 }
 
 async function generatePassword(){
