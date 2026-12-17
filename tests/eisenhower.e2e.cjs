@@ -205,15 +205,15 @@ const LARGURAS = [1280, 1100, 860, 600, 375];
     assert.match(await page.locator('#status').innerText(), /corrompidos/);
     await ctx.close();
 
-    // 13. CDN fora do ar: menu e teclado continuam
+    // 13. Biblioteca local indisponível: menu e teclado continuam
     {
       const c = await browser.newContext();
-      await c.route(/cdn\.jsdelivr\.net/, r => r.abort());
+      await c.route(base + '/assets/vendor/sortablejs-1.15.7/modular/sortable.core.esm.js', r => r.abort());
       const p = await c.newPage();
-      p.on('pageerror', e => erros.push(`pageerror (sem CDN): ${e.message}`));
+      p.on('pageerror', e => erros.push(`pageerror (sem Sortable): ${e.message}`));
       await p.goto(base + '/eisenhower/'); await p.waitForSelector('html[data-eis-pronto="1"]');
       assert.match(await p.locator('#status').innerText(), /não carregou/);
-      await p.fill('#q1-i', 'Sem CDN'); await p.press('#q1-i', 'Enter');
+      await p.fill('#q1-i', 'Sem Sortable'); await p.press('#q1-i', 'Enter');
       await p.locator('#q1-l .eis-item').focus(); await p.keyboard.press('3');
       assert.equal(await p.locator('#q3-l .eis-item').count(), 1);
       await c.close();
@@ -254,7 +254,7 @@ const LARGURAS = [1280, 1100, 860, 600, 375];
     }
 
     assert.deepEqual(erros, [], 'sem erros no console');
-    console.log('Eisenhower (e2e): adicionar, arrastar (mouse e toque com pressão longa) entre quadrantes e reordenar, teclado, menu, concluídas, Markdown, persistência, backup, sem storage, dados corrompidos, sem CDN, 500 tarefas, 5 larguras × 2 temas: OK');
+    console.log('Eisenhower (e2e): adicionar, arrastar (mouse e toque com pressão longa) entre quadrantes e reordenar, teclado, menu, concluídas, Markdown, persistência, backup, sem storage, dados corrompidos, sem Sortable, 500 tarefas, 5 larguras × 2 temas: OK');
   } finally {
     await browser.close();
     server.close();
