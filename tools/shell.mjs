@@ -32,7 +32,7 @@ const blocks = {
 
 function pages(dir) {
   return readdirSync(dir).flatMap(name => {
-    if (name.startsWith('.') || name.startsWith('_') || name === 'node_modules' || name === 'tools' || name === 'tests' || name === 'assets') return [];
+    if (name.startsWith('.') || name.startsWith('_') || name === 'node_modules' || name === 'tools' || name === 'tests' || name === 'assets' || name === 'dist' || name === 'test-results') return [];
     const p = join(dir, name);
     return statSync(p).isDirectory() ? pages(p) : name.endsWith('.html') ? [p] : [];
   });
