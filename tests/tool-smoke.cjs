@@ -49,3 +49,5 @@ assert.match(pids2['entropy-health'].textContent,/reprovado/);
 console.log('Conversões, entradas inválidas e geração criptográfica: OK');
 
 require('./senhas-core.test.cjs');
+
+require('./senhas-interface.test.cjs')().catch(error => { console.error(error); process.exitCode = 1; });
