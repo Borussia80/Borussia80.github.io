@@ -46,6 +46,7 @@ async function gerarDiceware(p, tamanhoLista, comRequisitos) {
   await p.waitForFunction(()=>!document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled, undefined,{timeout:20000});
   assert.ok((await p.locator('#entropyHealth').innerText()).includes('Teste de saúde da fonte: aprovado'),'Teste de saúde Diceware não aprovado');
   // O indicador está em um <details> fechado: ler o valor do DOM, não o texto renderizado.
+  // Não abrir o painel apenas para medir bits: o teste preserva o estado da interface.
   const bits = await p.locator('#entropy').textContent();
   assert.equal(bits,(4*Math.log2(tamanhoLista)).toFixed(1));
   const frase=await p.locator('#passText').innerText();
