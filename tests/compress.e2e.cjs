@@ -1,26 +1,13 @@
 // Teste de ponta a ponta do "Comprimir PDF" com Playwright (Chromium).
 // Uso: node tests/compress.e2e.cjs
-// Sobe um servidor estático na raiz do repositório. As bibliotecas vêm do jsDelivr (versões fixas);
-// sem acesso à internet, defina CDN_MIRROR=<pasta node_modules com pdf-lib@1.17.1 e pdfjs-dist@4.10.38>
-// para servir as mesmas versões localmente (as URLs do CDN são interceptadas).
+// Serve o pacote dist/; dependências locais, sem espelho CDN.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const { ROOT, serve } = require('./_e2e-base.cjs');
-const MIRROR = process.env.CDN_MIRROR;
 const SHOTS = process.env.SCREENSHOT_DIR;
-
-async function mirrorCdn(context) {
-  if (!MIRROR) return;
-  await context.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(pdf-lib@1\.17\.1|pdfjs-dist@4\.10\.38)\/(.+)$/, (route) => {
-    const [, spec, rest] = route.request().url().match(/npm\/((?:pdf-lib|pdfjs-dist))@[^/]+\/(.+)$/);
-    const file = path.join(MIRROR, spec, rest);
-    if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: 'missing' });
-    route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(file), headers: { 'Access-Control-Allow-Origin': '*' } });
-  });
-}
 
 // Gera PDFs de teste no próprio navegador com window.PDFLib.
 async function makeFixtures(page) {
@@ -91,7 +78,6 @@ async function downloadBytes(page) {
   const failures = [];
   try {
     const context = await browser.newContext({ acceptDownloads: true, deviceScaleFactor: SHOTS ? 2 : 1, viewport: { width: 1280, height: 900 } });
-    await mirrorCdn(context);
     const page = await context.newPage();
     const consoleErrors = [];
     page.on('pageerror', e => consoleErrors.push(String(e)));
@@ -120,7 +106,7 @@ async function downloadBytes(page) {
     assert.equal(structural.subarray(0, 5).toString(), '%PDF-');
     // o texto continua extraível com PDF.js
     const extracted = await page.evaluate(async bytes => {
-      const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
+      const pdfjs = await import('/assets/vendor/pdfjs-dist-4.10.38/build/pdf.min.mjs');
       const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;
       const t = await (await doc.getPage(2)).getTextContent();
       const n = doc.numPages; await doc.destroy();
@@ -201,7 +187,6 @@ async function downloadBytes(page) {
 
     // Falha ao carregar o Worker (pdf-lib ESM indisponível)
     const ctx2 = await browser.newContext();
-    await mirrorCdn(ctx2);
     await ctx2.route('**/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', route => route.abort());
     const p2 = await ctx2.newPage();
     await p2.goto(`${base}/pdf/`);

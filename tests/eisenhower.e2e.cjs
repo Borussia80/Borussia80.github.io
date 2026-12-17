@@ -1,12 +1,12 @@
 // Teste de ponta a ponta de /eisenhower/ com Playwright (Chromium).
 // Uso: node tests/eisenhower.e2e.cjs
-//      Sem internet: CDN_MIRROR=<node_modules com sortablejs@1.15.7>. SCREENSHOT_DIR=pasta grava capturas.
+// SCREENSHOT_DIR=pasta grava capturas. O servidor usa dist/.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { chromium } = require('playwright');
-const { serve, mirrorCdn } = require('./_e2e-base.cjs');
+const { serve } = require('./_e2e-base.cjs');
 
 const SHOTS = process.env.SCREENSHOT_DIR;
 const LARGURAS = [1280, 1100, 860, 600, 375];
@@ -18,7 +18,6 @@ const LARGURAS = [1280, 1100, 860, 600, 375];
   const erros = [];
   async function abrir(opts = {}, init) {
     const ctx = await browser.newContext({ acceptDownloads: true, ...opts });
-    await mirrorCdn(ctx);
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
     page.on('pageerror', e => erros.push(`pageerror: ${e.message}`));
@@ -161,7 +160,7 @@ const LARGURAS = [1280, 1100, 860, 600, 375];
 
     // 10b. Toque (celular): pressão longa arrasta; deslizar rápido não arrasta (a página rola)
     {
-      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); await mirrorCdn(c);
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
       await c.addInitScript(() => { if (!localStorage.getItem('qb.eisenhower.v1')) localStorage.setItem('qb.eisenhower.v1', JSON.stringify({ versao: 1, tarefas: [
         { id: 'a', titulo: 'Cartão A', quadrante: 1 }, { id: 'b', titulo: 'Cartão B', quadrante: 2 }] })); });
       const p = await c.newPage(); p.on('pageerror', e => erros.push(`pageerror (toque): ${e.message}`));
@@ -223,7 +222,7 @@ const LARGURAS = [1280, 1100, 860, 600, 375];
     // 14. Carga: 500 tarefas, render e movimento rápidos
     const grande = { versao: 1, tarefas: Array.from({ length: 500 }, (_, i) => ({ id: `g${i}`, titulo: `Tarefa ${i}`, quadrante: 1 + (i % 4), prazo: i % 7 ? null : '2027-01-15' })) };
     ({ ctx, page } = await (async () => {
-      const c = await browser.newContext(); await mirrorCdn(c);
+      const c = await browser.newContext();
       await c.addInitScript(s => { localStorage.setItem('qb.eisenhower.v1', s); }, JSON.stringify(grande));
       const p = await c.newPage(); p.on('pageerror', e => erros.push(`pageerror (500): ${e.message}`));
       const t0 = Date.now(); await p.goto(base + '/eisenhower/'); await p.waitForSelector('html[data-eis-pronto="1"]');
@@ -244,7 +243,7 @@ const LARGURAS = [1280, 1100, 860, 600, 375];
       { titulo: 'Responder e-mails do fornecedor', quadrante: 3 }, { titulo: 'Reunião de status (pode delegar)', quadrante: 3, concluida: true },
       { titulo: 'Reorganizar a pasta de downloads', quadrante: 4 }] };
     for (const tema of ['light', 'dark']) for (const w of LARGURAS) {
-      const c = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema }); await mirrorCdn(c);
+      const c = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema });
       await c.addInitScript(s => { localStorage.setItem('qb.eisenhower.v1', s); }, JSON.stringify(exemplo));
       const p = await c.newPage(); p.on('pageerror', e => erros.push(`pageerror (${w}): ${e.message}`));
       await p.goto(base + '/eisenhower/'); await p.waitForSelector('html[data-eis-pronto="1"]');

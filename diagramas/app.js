@@ -1,5 +1,5 @@
 // Editor de diagramas — página fina: interface quebec (qb-control, qb-chip, qb-btn, qb-status) e motor Mermaid (MIT).
-const ENGINE = 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+const ENGINE = '/assets/vendor/mermaid-11.17.2/dist/mermaid.min.js';
 let mermaid;
 
 const $ = id => document.getElementById(id);
@@ -66,8 +66,13 @@ el.source.value = saved || EXAMPLES.fluxo;
 if (saved && saved !== EXAMPLES.fluxo) document.querySelector('[data-example="fluxo"]').setAttribute('aria-pressed', 'false');
 try {
   QB.status(el.status, 'Carregando o motor de diagramas…');
-  ({ default: mermaid } = await import(ENGINE));
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = ENGINE; script.onload = resolve; script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  mermaid = window.mermaid;
   init(); render();
 } catch {
-  QB.status(el.status, 'Não foi possível carregar o motor de diagramas. Verifique a conexão e recarregue a página.', 'error');
+  QB.status(el.status, 'Não foi possível carregar o motor de diagramas. Recarregue a página.', 'error');
 }

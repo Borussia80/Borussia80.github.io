@@ -491,7 +491,7 @@ elements.askForm.addEventListener('submit', async e => { e.preventDefault(); con
 updateControls();
 try {
   if (!window.PDFLib) throw Error('pdf-lib indisponível');
-  state.pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
-  state.pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
+  state.pdfjs = await import('/assets/vendor/pdfjs-dist-4.10.38/build/pdf.min.mjs');
+  state.pdfjs.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs-dist-4.10.38/build/pdf.worker.min.mjs';
   status('Pronto para receber seus arquivos.');
 } catch (err) { status(`Não foi possível carregar as bibliotecas PDF: ${err.message}. Confira sua conexão e atualize a página.`, true); }

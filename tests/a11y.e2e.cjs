@@ -1,11 +1,10 @@
 // Auditoria automática de acessibilidade (axe-core, WCAG 2.1 A/AA) das ferramentas cobertas.
 // Uso: npm install --no-save --no-package-lock axe-core@4.14.1 && node tests/a11y.e2e.cjs
-//      Sem internet: CDN_MIRROR=<node_modules com sortablejs@1.15.7>.
 // O axe-core (MPL-2.0) só roda aqui, no teste; não é publicado no site.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
-const { serve, mirrorCdn } = require('./_e2e-base.cjs');
+const { serve, monitorRequests } = require('./_e2e-base.cjs');
 
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const EXEMPLO_EIS = JSON.stringify({ versao: 1, tarefas: [
@@ -87,7 +86,7 @@ const PAGINAS = [
   try {
     for (const pg of PAGINAS) for (const tema of ['light', 'dark']) for (const w of [1280, 375]) for (const [i, estado] of pg.estados.entries()) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema });
-      await mirrorCdn(ctx);
+      const checkRequests = monitorRequests(ctx, base);
       if (pg.init) await ctx.addInitScript(s => { localStorage.setItem('qb.eisenhower.v1', s); }, pg.init);
       const page = await ctx.newPage();
       await page.goto(base + pg.url);
@@ -97,6 +96,7 @@ const PAGINAS = [
       const r = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
       verificacoes++;
       for (const v of r.violations) for (const n of v.nodes) falhas.push(`${pg.nome} ${tema} ${w}px estado ${i}: [${v.id}] ${v.help} → ${n.target.join(' ')} ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`);
+      checkRequests();
       await ctx.close();
     }
     if (falhas.length) { console.error([...new Set(falhas)].join('\n')); }

@@ -1,10 +1,10 @@
 // Visualizador 3D — página fina: a interface é a do quebec (qb-drop, qb-kv, qb-status); o motor é o three.js (MIT).
-// Motor carregado sob demanda: se o CDN falhar, a página avisa em vez de ficar muda.
+// Motor carregado sob demanda: se o motor local falhar, a página avisa em vez de ficar muda.
 let THREE, OrbitControls;
 async function engine() {
   if (THREE) return;
   try { [THREE, { OrbitControls }] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')]); }
-  catch { throw Error('o motor 3D não carregou; verifique a conexão e tente de novo'); }
+  catch { throw Error('o motor 3D não carregou; recarregue a página'); }
 }
 
 const $ = id => document.getElementById(id);

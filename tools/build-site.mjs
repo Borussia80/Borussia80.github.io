@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pacote estático por lista positiva. Nunca copie a raiz ou diretórios inteiros.
 import { readFileSync, readdirSync, lstatSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +41,17 @@ export function buildSite(root = projectRoot) {
       if (stat.isSymbolicLink() || (i === parts.length - 1 ? !stat.isFile() : !stat.isDirectory()))
         throw Error('Tipo de arquivo inválido: ' + path);
     }
+  }
+  // Integridade das dependências versionadas, antes de publicar.
+  const vendorHashes = JSON.parse(readFileSync(join(root, 'assets/vendor/SHA256SUMS.json'), 'utf8'));
+  const vendorFiles = files.filter(f => f.startsWith('assets/vendor/') &&
+    !['assets/vendor/README.md', 'assets/vendor/SHA256SUMS.json'].includes(f));
+  if (vendorFiles.length !== Object.keys(vendorHashes).length ||
+      vendorFiles.some(f => !/^[a-f0-9]{64}$/.test(vendorHashes[f])))
+    throw Error('Dependências vendor e hashes inconsistentes');
+  for (const file of vendorFiles) {
+    const actual = createHash('sha256').update(readFileSync(join(root, file))).digest('hex');
+    if (actual !== vendorHashes[file]) throw Error('Hash SHA-256 inválido: ' + file);
   }
   const target = join(root, 'dist');
   rmSync(target, { recursive: true, force: true });

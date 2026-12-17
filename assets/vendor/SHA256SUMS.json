@@ -1,0 +1,20 @@
+{
+  "assets/vendor/mermaid-11.17.2/LICENSE": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+  "assets/vendor/mermaid-11.17.2/dist/mermaid.min.js": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+  "assets/vendor/pdf-lib-1.17.1/LICENSE.md": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb",
+  "assets/vendor/pdf-lib-1.17.1/dist/pdf-lib.esm.min.js": "72c052d97b4d5d9fa6cdbdcb7ad709f03d4ddb1122390cb3afeba4d88651d969",
+  "assets/vendor/pdf-lib-1.17.1/dist/pdf-lib.min.js": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
+  "assets/vendor/pdfjs-dist-4.10.38/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+  "assets/vendor/pdfjs-dist-4.10.38/build/pdf.min.mjs": "27fc2a057a00f92a4334ad06e17dbd7259912954e9fb7f76400bcca5fd190a9c",
+  "assets/vendor/pdfjs-dist-4.10.38/build/pdf.worker.min.mjs": "1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36",
+  "assets/vendor/sortablejs-1.15.7/LICENSE": "e94dfc31e800d169257569db270457c9f028440c9ccae41e7eb78b2db18f1298",
+  "assets/vendor/sortablejs-1.15.7/modular/sortable.core.esm.js": "b2688c5bd70729437740060f8a1ebbffa5923903513ce8fe56ad99f7ee5beec3",
+  "assets/vendor/three-0.170.0/LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+  "assets/vendor/three-0.170.0/build/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+  "assets/vendor/three-0.170.0/examples/jsm/controls/OrbitControls.js": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e",
+  "assets/vendor/three-0.170.0/examples/jsm/loaders/GLTFLoader.js": "45139faddd5aaf48ed2d62203d976e5cbd703db1a592de40527f9f6cf58abd44",
+  "assets/vendor/three-0.170.0/examples/jsm/loaders/OBJLoader.js": "d7623bf8959fdbb95302730d5fe1510484b6d16ed975c90f43312ee57546c540",
+  "assets/vendor/three-0.170.0/examples/jsm/loaders/PLYLoader.js": "9361ab8f82e88f827f65f9800b1dc8cceea5f84be81b3815afef502bfe65065f",
+  "assets/vendor/three-0.170.0/examples/jsm/loaders/STLLoader.js": "a0a83c88b269c94e25b690fae770d350c4728c81853195186976be7af0f8a3b3",
+  "assets/vendor/three-0.170.0/examples/jsm/utils/BufferGeometryUtils.js": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6"
+}

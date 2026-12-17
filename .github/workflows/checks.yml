@@ -45,6 +45,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Gerar dist para testes de navegador
+        run: node tools/build-site.mjs
       - name: Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
@@ -53,6 +55,8 @@ jobs:
         run: SCREENSHOT_DIR=test-results/capturas node tests/dias-uteis.e2e.cjs
       - name: Matriz de Eisenhower (ponta a ponta)
         run: SCREENSHOT_DIR=test-results/capturas node tests/eisenhower.e2e.cjs
+      - name: Rede e recursos do catálogo (dist)
+        run: node tests/portal-network.e2e.cjs
       - name: Acessibilidade (axe-core, WCAG 2.1 AA)
         run: node tests/a11y.e2e.cjs
       - uses: actions/upload-artifact@v4
