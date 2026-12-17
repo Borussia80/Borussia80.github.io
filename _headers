@@ -1,1 +1,26 @@
-# Reservado para os cabeçalhos de segurança no PR 3 da Fase 2.
+# Template: o build substitui {{IMPORTMAP_HASHES}} por SHA-256 dos dois importmaps revisados.
+# O navegador aplica a política geral a todo o portal e uma segunda política nas rotas de segurança.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' {{IMPORTMAP_HASHES}}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+
+/senhas
+  Content-Security-Policy: {{SECURITY_CSP}}
+/senhas/*
+  Content-Security-Policy: {{SECURITY_CSP}}
+/diceware
+  Content-Security-Policy: {{SECURITY_CSP}}
+/diceware/*
+  Content-Security-Policy: {{SECURITY_CSP}}
+/cripto
+  Content-Security-Policy: {{SECURITY_CSP}}
+/cripto/*
+  Content-Security-Policy: {{SECURITY_CSP}}
+
+# O worker faz somente fetch de app-shell e navegação na própria origem.
+# A exceção incide no arquivo JS do worker, não nas páginas Diceware.
+/diceware/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'

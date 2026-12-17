@@ -108,7 +108,7 @@ async function downloadBytes(page) {
     const extracted = await page.evaluate(async bytes => {
       const pdfjs = await import('/assets/vendor/pdfjs-dist-4.10.38/build/pdf.min.mjs');
       pdfjs.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs-dist-4.10.38/build/pdf.worker.min.mjs';
-      const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;
+      const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false }).promise;
       const t = await (await doc.getPage(2)).getTextContent();
       const n = doc.numPages; await doc.destroy();
       return { n, text: t.items.map(i => i.str).join(' ') };

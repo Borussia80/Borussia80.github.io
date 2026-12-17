@@ -86,7 +86,7 @@ const PAGINAS = [
   try {
     for (const pg of PAGINAS) for (const tema of ['light', 'dark']) for (const w of [1280, 375]) for (const [i, estado] of pg.estados.entries()) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema });
-      const checkRequests = monitorRequests(ctx, base);
+      const checkRequests = await monitorRequests(ctx, base);
       if (pg.init) await ctx.addInitScript(s => { localStorage.setItem('qb.eisenhower.v1', s); }, pg.init);
       const page = await ctx.newPage();
       await page.goto(base + pg.url);
