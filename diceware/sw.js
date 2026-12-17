@@ -1,6 +1,6 @@
-const CACHE_NAME = 'diceware-pwa-v17-quebec-1.2.1';
+const CACHE_NAME = 'diceware-pwa-v18-quebec-1.2.1';
 const APP_SHELL = [
-  './', './index.html', './manifest.webmanifest', './icon.svg', './wordlists.js', './AUDITORIA-LISTAS.md',
+  './', './manifest.webmanifest', './icon.svg', './wordlists.js', './AUDITORIA-LISTAS.md',
   './style.css?v=3', './app.js?v=1', './register-sw.js?v=1', '../assets/quebec/theme-head.js?v=1', '../lib/entropia-markov.js?v=1', '../lib/senhas-core.js?v=1',
   '../assets/quebec/tokens.css?v=1.2.1', '../assets/quebec/bundle.css?v=1.2.1',
   '../assets/quebec/quebec.js?v=1.2.1', '../assets/quebec/icons.svg?v=1.2.1',
@@ -13,17 +13,21 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
-  self.skipWaiting();
+  // Pages redireciona index.html para a URL canônica. Não armazene nenhuma
+  // resposta redirecionada: a navegação offline usa redirect mode manual.
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL.map(path => new Request(new URL(path, self.location.href), { redirect: 'error', cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key.startsWith('diceware-pwa-') && key !== CACHE_NAME).map((key) => caches.delete(key))
-    ))
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('diceware-pwa-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 // Cache somente os recursos do app-shell explicitamente listados; nunca conteúdo do usuário.
@@ -32,10 +36,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    // A URL do documento não é persistida; as duas entradas fixas já estão no cache.
-    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+    // Também aceita atalhos antigos que ainda apontam para index.html.
+    const homePath = new URL('./', self.location.href).pathname;
+    if (url.pathname !== homePath && url.pathname !== homePath + 'index.html') return;
+    event.respondWith(fetch(event.request).catch(async () => {
+      const canonical = await (await caches.open(CACHE_NAME)).match('./');
+      if (!canonical || canonical.redirected) return Response.error();
+      return canonical;
+    }));
     return;
   }
   if (!SHELL_URLS.has(url.href)) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
+  event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match(event.request)).then(cached => cached || fetch(event.request)));
 });

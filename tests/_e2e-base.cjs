@@ -49,6 +49,12 @@ function serve(root = path.join(ROOT, 'dist')) {
     const security = headers(pathname);
     let file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
     if (!file.startsWith(root + path.sep) && file !== root) { res.writeHead(403).end(); return; }
+    // Cloudflare Pages redireciona index.html de diretórios para a URL canônica.
+    // Sem esta regra a regressão v17 do Diceware só aparecia depois do deploy.
+    if (pathname.endsWith('/index.html') && fs.existsSync(file)) {
+      res.writeHead(308, { Location: pathname.slice(0, -'index.html'.length) + new URL(req.url, 'http://x').search }).end();
+      return;
+    }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404, { ...security, 'Content-Type': TYPES['.html'] }).end(fs.readFileSync(path.join(root, '404.html'))); return; }
