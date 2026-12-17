@@ -1,4 +1,4 @@
-// Auditoria automática de acessibilidade (axe-core, WCAG 2.1 A/AA) das ferramentas novas.
+// Auditoria automática de acessibilidade (axe-core, WCAG 2.1 A/AA) das ferramentas cobertas.
 // Uso: npm install --no-save --no-package-lock axe-core@4.14.1 && node tests/a11y.e2e.cjs
 //      Sem internet: CDN_MIRROR=<node_modules com sortablejs@1.15.7>.
 // O axe-core (MPL-2.0) só roda aqui, no teste; não é publicado no site.
@@ -12,12 +12,68 @@ const EXEMPLO_EIS = JSON.stringify({ versao: 1, tarefas: [
   { titulo: 'Fechar proposta', quadrante: 1, prazo: '2020-01-10' }, { titulo: 'Planejar treinamento', quadrante: 2 },
   { titulo: 'Responder e-mails', quadrante: 3, concluida: true }, { titulo: 'Organizar downloads', quadrante: 4 }] });
 
+// Usa a fonte Web Crypto real do Chromium; não registra valores gerados.
+async function verificarSenhas(p) {
+  const tipos = ['lower','upper','digits','symbols'];
+  const alfabetos = ['abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ','0123456789','!@#$%&*+-=?_'];
+  for (const tamanho of [8,24,64]) {
+    await p.locator('#length').fill(String(tamanho));
+    for (const [i,tipo] of tipos.entries()) {
+      for (const t of tipos) await p.locator('input[name="'+t+'"]').setChecked(t===tipo);
+      await p.click('#password-form button[type=submit]');
+      const valor = await p.locator('#password').inputValue();
+      assert.ok(valor.length===tamanho && [...valor].every(c=>alfabetos[i].includes(c)), 'Composição ou comprimento de senha incorreto');
+      assert.ok((await p.locator('#entropy-health').innerText()).includes('Teste de saúde da fonte: aprovado'), 'Teste de saúde não aprovado');
+    }
+  }
+  for (const t of tipos) await p.locator('input[name="'+t+'"]').check();
+  await p.click('#password-form button[type=submit]');
+  await p.click('#reveal');
+  assert.equal(await p.locator('#password').getAttribute('type'),'text');
+  await p.click('#reveal');
+  assert.equal(await p.locator('#password').getAttribute('type'),'password');
+  await p.context().grantPermissions(['clipboard-read','clipboard-write']);
+  const valor = await p.locator('#password').inputValue();
+  await p.click('#copy');
+  await p.waitForFunction(()=>document.querySelector('#status').textContent==='Senha copiada.');
+  assert.ok((await p.evaluate(()=>navigator.clipboard.readText()))===valor,'Cópia de senha incorreta');
+  await p.evaluate(()=>navigator.clipboard.writeText(''));
+}
+async function gerarDiceware(p, tamanhoLista, comRequisitos) {
+  await p.locator('#listPreset').selectOption(tamanhoLista===7776?'audit7776':'audit1296');
+  for (const id of ['reqUpper','reqNumber','reqSpecial']) await p.locator('#'+id).setChecked(comRequisitos);
+  await p.click('#genBtn');
+  await p.waitForFunction(()=>!document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled, undefined,{timeout:20000});
+  assert.ok((await p.locator('#entropyHealth').innerText()).includes('Teste de saúde da fonte: aprovado'),'Teste de saúde Diceware não aprovado');
+  const bits=await p.locator('#entropy').innerText();
+  assert.equal(bits,(4*Math.log2(tamanhoLista)).toFixed(1));
+  const frase=await p.locator('#passText').innerText();
+  assert.ok(frase.split(' ').length===4,'Quantidade de palavras incorreta');
+  if(comRequisitos)assert.ok(/[A-Z]/.test(frase)&&/\d/.test(frase)&&/[!#$%&*+.:;?@]/.test(frase),'Requisitos de composição não atendidos');
+  return bits;
+}
+async function verificarDiceware(p) {
+  await p.click('#optionsPanel summary');
+  await p.locator('#wordSlider').press('Home');
+  assert.equal(await p.locator('#wordSlider').inputValue(),'4');
+  const sem=await gerarDiceware(p,7776,false);
+  const com=await gerarDiceware(p,7776,true);
+  assert.equal(com,sem,'Requisitos não devem alterar entropia');
+  await gerarDiceware(p,1296,true);
+  await p.locator('#discreetMode').check();
+  assert.equal(await p.locator('#passText').getAttribute('aria-hidden'),'true');
+}
+
 const PAGINAS = [
   { nome: 'dias-uteis', url: '/dias-uteis/?uf=BA&ano=2026', pronto: 'html[data-du-pronto="1"]',
     estados: [async p => {}, async p => { await p.click('#opcoes summary'); }] },
   { nome: 'eisenhower', url: '/eisenhower/', pronto: 'html[data-eis-pronto="1"]', init: EXEMPLO_EIS,
     estados: [async p => {}, async p => { await p.locator('#q2-l .eis-item').focus(); await p.keyboard.press('Enter'); },
-      async p => { await p.click('#limpar'); }] }
+      async p => { await p.click('#limpar'); }] },
+  { nome: 'senhas', url: '/senhas/', pronto: '#password-form',
+    estados: [async p => {}, verificarSenhas] },
+  { nome: 'diceware', url: '/diceware/', pronto: '#genBtn',
+    estados: [async p => {}, async p => { await p.click('#optionsPanel summary'); }, verificarDiceware] }
 ];
 
 (async () => {
@@ -43,6 +99,6 @@ const PAGINAS = [
     }
     if (falhas.length) { console.error([...new Set(falhas)].join('\n')); }
     assert.equal(falhas.length, 0, `${falhas.length} violações de acessibilidade`);
-    console.log(`Acessibilidade (axe-core, WCAG 2.1 AA): ${verificacoes} verificações em 2 ferramentas, 2 temas, 2 larguras: sem violações`);
+    console.log(`Acessibilidade (axe-core, WCAG 2.1 AA): ${verificacoes} verificações em ${PAGINAS.length} ferramentas, 2 temas, 2 larguras: sem violações`);
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e.message); process.exit(1); });
