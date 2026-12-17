@@ -15,6 +15,8 @@ jobs:
         run: node tools/check-tokens.mjs
       - name: Casca compartilhada em sincronia
         run: node tools/shell.mjs --check
+      - name: Pacote estático de publicação
+        run: node tests/build-site.test.mjs
       - name: Testes das ferramentas
         run: node tests/tool-smoke.cjs
       - name: Compressor de PDF (núcleo)

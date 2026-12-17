@@ -8,8 +8,9 @@ Cada ferramenta é uma **página fina**: a interface vem do quebec (casca, compo
 2. Acrescente a ferramenta em `_partials/site.json` (`id` = nome da pasta, `label` curto para o menu, `footer` para o rodapé).
 3. Rode `node tools/shell.mjs`. Ele preenche `<head>`, cabeçalho e rodapé de **todas** as páginas; o menu novo aparece em todas de uma vez.
 4. Adicione o card no catálogo (`index.html`): `data-category`, `data-search` e o contador do chip da categoria.
+   Registre explicitamente cada arquivo público, inclusive os das ferramentas beta, em `tools/site-public-files.json`. Uma pasta nova na raiz sem classificação faz o build falhar.
 5. Rode as verificações (as mesmas do CI):
-   `node tools/check-tokens.mjs && node tools/shell.mjs --check && node tests/tool-smoke.cjs`
+   `node tools/check-tokens.mjs && node tools/shell.mjs --check && node tests/tool-smoke.cjs && node tests/build-site.test.mjs`
 
 ## Beta (burn-in) antes do catálogo
 
