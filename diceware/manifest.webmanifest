@@ -4,7 +4,7 @@
   "short_name": "Diceware",
   "description": "Gere frases-senha localmente com aleatoriedade criptograficamente segura.",
   "lang": "pt-BR",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F7F9FA",
