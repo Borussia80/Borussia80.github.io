@@ -38,7 +38,8 @@ async function diceware(root='.', quebrada=false) {
   for(const p of ['diceware/wordlists.js','lib/entropia-markov.js','lib/senhas-core.js']) {
     if(fs.existsSync(path.join(root,p)))vm.runInContext(read(p),ctx);
   }
-  const script=read('diceware/index.html').match(/<script>\s*\/\/ Listas locais:[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
+  const script=fs.existsSync(path.join(root,'diceware/app.js')) ? read('diceware/app.js') :
+    read('diceware/index.html').match(/<script>\s*\/\/ Listas locais:[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
   vm.runInContext(script,ctx);
   assert.equal(el('listSizeInfo').textContent,'7.776');
   for(const id of ['reqUpper','reqNumber','reqSpecial'])el(id).checked=true;

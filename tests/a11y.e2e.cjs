@@ -86,13 +86,15 @@ const PAGINAS = [
   try {
     for (const pg of PAGINAS) for (const tema of ['light', 'dark']) for (const w of [1280, 375]) for (const [i, estado] of pg.estados.entries()) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema });
-      const checkRequests = monitorRequests(ctx, base);
+      const checkRequests = await monitorRequests(ctx, base);
       if (pg.init) await ctx.addInitScript(s => { localStorage.setItem('qb.eisenhower.v1', s); }, pg.init);
       const page = await ctx.newPage();
       await page.goto(base + pg.url);
       await page.waitForSelector(pg.pronto);
       await estado(page);
-      await page.addScriptTag({ content: AXE });
+      // Injeção do instrumento de teste via DevTools, não por um script HTML inline.
+      // CSP permanece ativa para o aplicativo e os eventos são monitorados.
+      await page.evaluate(AXE);
       const r = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
       verificacoes++;
       for (const v of r.violations) for (const n of v.nodes) falhas.push(`${pg.nome} ${tema} ${w}px estado ${i}: [${v.id}] ${v.help} → ${n.target.join(' ')} ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`);

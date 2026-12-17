@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Pacote estático por lista positiva. Nunca copie a raiz ou diretórios inteiros.
-import { readFileSync, readdirSync, lstatSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, lstatSync, mkdirSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateHeaders } from './csp.mjs';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 export function buildSite(root = projectRoot) {
@@ -53,13 +54,15 @@ export function buildSite(root = projectRoot) {
     const actual = createHash('sha256').update(readFileSync(join(root, file))).digest('hex');
     if (actual !== vendorHashes[file]) throw Error('Hash SHA-256 inválido: ' + file);
   }
+  const headers = generateHeaders(root, files);
   const target = join(root, 'dist');
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target);
   for (const file of files) {
     const output = join(target, file);
     mkdirSync(dirname(output), { recursive: true });
-    copyFileSync(join(root, file), output);
+    if (file === '_headers') writeFileSync(output, headers);
+    else copyFileSync(join(root, file), output);
   }
   console.log('dist/ gerado: ' + files.length + ' arquivos autorizados.');
   return target;

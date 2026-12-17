@@ -144,7 +144,7 @@ async function addFiles(files) {
       const total = document.getPageCount();
       if (!total) throw Error('PDF sem páginas');
       if (state.pages.length + total > MAX_PAGES) throw Error(`limite de ${MAX_PAGES} páginas atingido`);
-      reader = await state.pdfjs.getDocument({ data: bytes.slice() }).promise;
+      reader = await state.pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
       const source = { name: file.name, document, reader, text: new Map() };
       state.sources.push(source);
       reader = null;

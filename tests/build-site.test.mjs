@@ -28,7 +28,7 @@ try {
   for (const file of manifest.files) {
     const path = join(fixture, file);
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, file.startsWith('assets/vendor/') ? readFileSync(join(root, file)) : file);
+    writeFileSync(path, (file.startsWith('assets/vendor/') || file.endsWith('.html') || file === '_headers') ? readFileSync(join(root, file)) : file);
   }
   mkdirSync(join(fixture, 'tools'));
   writeFileSync(join(fixture, 'tools/site-public-files.json'), JSON.stringify(manifest));
@@ -38,6 +38,11 @@ try {
   writeFileSync(join(fixture, 'assets/nao-publicar.txt'), 'interno');
   buildSite(fixture);
   assert.ok(!existsSync(join(fixture, 'dist/assets/nao-publicar.txt')));
+  const html = join(fixture, '404.html');
+  const original = readFileSync(html, 'utf8');
+  writeFileSync(html, original.replace('</body>', '<script>alert(1)</script></body>'));
+  assert.throws(() => buildSite(fixture), /Script inline sem autorização/);
+  writeFileSync(html, original);
   const vendor = manifest.files.find(f => f.endsWith('pdf-lib.min.js'));
   writeFileSync(join(fixture, vendor), 'alterado');
   assert.throws(() => buildSite(fixture), /Hash SHA-256 inválido/);

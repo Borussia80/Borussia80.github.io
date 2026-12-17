@@ -8,7 +8,7 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext();
-    const check = monitorRequests(context, base);
+    const check = await monitorRequests(context, base);
     const page = await context.newPage();
     const resp = await page.goto(base + '/');
     assert.equal(resp.status(), 200);
@@ -29,7 +29,7 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
           const doc = await PDFLib.PDFDocument.create(); doc.addPage();
           const pdf = await import('/assets/vendor/pdfjs-dist-4.10.38/build/pdf.min.mjs');
           pdf.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs-dist-4.10.38/build/pdf.worker.min.mjs';
-          const task = await pdf.getDocument({ data: await doc.save() }).promise;
+          const task = await pdf.getDocument({ data: await doc.save(), isEvalSupported: false }).promise;
           const count = task.numPages;
           await task.destroy();
           return count;
@@ -59,6 +59,6 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     }
     check();
     await context.close();
-    console.log('Rede: catálogo, ' + routes.length + ' ferramentas, duas betas e cargas sob demanda; nenhuma requisição externa ou recurso local ausente.');
+    console.log('Rede: catálogo, ' + routes.length + ' ferramentas, duas betas e cargas sob demanda; nenhuma violação CSP, requisição externa ou recurso local ausente.');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
