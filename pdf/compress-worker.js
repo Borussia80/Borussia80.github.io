@@ -1,6 +1,6 @@
 // Web Worker (módulo) do modo estrutural. Recebe o PDF, devolve a versão otimizada e informa o progresso.
 // Se uma importação falhar (rede/CDN), o Worker não inicia e a página recebe o evento "error".
-import * as PDFLib from 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js';
+import * as PDFLib from '/assets/vendor/pdf-lib-1.17.1/dist/pdf-lib.esm.min.js';
 import { optimizeStructure, friendlyError } from './compress-core.js?v=1';
 
 self.onmessage = async ({ data }) => {

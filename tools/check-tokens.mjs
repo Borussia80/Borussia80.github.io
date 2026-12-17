@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
 const files = (function walk(dir) {
   return readdirSync(dir).flatMap(n => {
-    if (n.startsWith('.') || n === 'node_modules' || n === 'tools') return [];
+    if (n.startsWith('.') || n === 'node_modules' || n === 'tools' || n === 'vendor' || n === 'dist') return [];
     const p = join(dir, n);
     return statSync(p).isDirectory() ? walk(p) : /\.(css|html|js|mjs)$/.test(n) ? [p] : [];
   });

@@ -1,6 +1,6 @@
 # Nova ferramenta em ferramentas.quebec.com.br
 
-Cada ferramenta é uma **página fina**: a interface vem do quebec (casca, componentes `qb-*`, ícones, `window.QB`) e o trabalho pesado vem de uma biblioteca MIT carregada do jsDelivr com versão fixa. Exemplos prontos: `/3d/` (three.js) e `/diagramas/` (Mermaid).
+Cada ferramenta é uma **página fina**: a interface vem do quebec (casca, componentes `qb-*`, ícones, `window.QB`) e o trabalho pesado vem de uma biblioteca MIT copiada para assets/vendor/ com versão fixa, licença e SHA-256. Exemplos prontos: `/3d/` (three.js) e `/diagramas/` (Mermaid).
 
 ## Passo a passo
 
@@ -46,6 +46,6 @@ Pontos de quebra: 1100 / 860 / 600 px. Espaços: só os tokens `--space-*` exist
 
 ## Escolha do motor
 
-- Licença MIT (ou Apache-2.0/BSD) e versão fixa na URL (`pacote@1.2.3`), nunca `@latest`.
+- Licença MIT (ou Apache-2.0/BSD) e versão fixa no diretório (`assets/vendor/pacote-1.2.3/`), licença e hash SHA-256; nunca CDN ou `@latest`.
 - Processamento no navegador; o arquivo não sai do dispositivo. Diga isso na página.
 - Carregue o motor só na página que o usa.
