@@ -45,7 +45,8 @@ async function gerarDiceware(p, tamanhoLista, comRequisitos) {
   await p.click('#genBtn');
   await p.waitForFunction(()=>!document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled, undefined,{timeout:20000});
   assert.ok((await p.locator('#entropyHealth').innerText()).includes('Teste de saúde da fonte: aprovado'),'Teste de saúde Diceware não aprovado');
-  const bits=await p.locator('#entropy').innerText();
+  // O indicador está em um <details> fechado: ler o valor do DOM, não o texto renderizado.
+  const bits = await p.locator('#entropy').textContent();
   assert.equal(bits,(4*Math.log2(tamanhoLista)).toFixed(1));
   const frase=await p.locator('#passText').innerText();
   assert.ok(frase.split(' ').length===4,'Quantidade de palavras incorreta');
