@@ -116,6 +116,7 @@
     var items = Array.prototype.map.call(list.querySelectorAll('a'), function (a, i) {
       return { a: a, li: a.parentNode, i: i, task: a.hasAttribute('data-qb-task'), name: split(a.querySelector('b').textContent), terms: split(a.getAttribute('data-search')) };
     });
+    var view = d.querySelector('[data-qb-tela]'), pick = null; /* pick: o que o Enter abre */
     function shown() { return Array.prototype.filter.call(list.querySelectorAll('a'), function (a) { return !a.parentNode.hidden; }); }
     function match(words, typo) {
       return items.filter(function (it) {
@@ -139,9 +140,28 @@
       hits.concat(items.filter(function (it) { return hits.indexOf(it) < 0; })).forEach(function (it, n) { if (n < hits.length) it.li.hidden = false; list.appendChild(it.li); });
       if (words.length && hits[0]) hits[0].li.classList.add('is-hit');
       none.hidden = hits.length > 0;
+      d.classList.toggle('is-none', !hits.length);
+      d.querySelector('[data-qb-none-q]').textContent = input.value.trim();
+      pick = words.length && hits[0] ? hits[0].a : null; show(pick);
       status.textContent = !hits.length ? 'Nenhum resultado' : (hits.length === 1 ? '1 resultado' : hits.length + ' resultados') + (words.length ? '. Enter abre ' + hits[0].a.querySelector('b').textContent : '');
     }
+    /* Ao lado da lista, uma imagem real da ferramenta que vai abrir. Sem nada escolhido ou sem resultado, exemplos do que escrever. */
+    function show(a) {
+      view.hidden = !a; d.querySelector('[data-qb-dica]').hidden = !!a; d.classList.toggle('is-idle', !a);
+      if (!a) return;
+      var k = a.getAttribute('data-view') || a.getAttribute('href').split('#')[0], name = a.querySelector('b').textContent, desc = a.querySelector('small').textContent;
+      view.querySelectorAll('img').forEach(function (i) { i.hidden = i.getAttribute('data-view') !== k; });
+      view.querySelector('[data-view-name]').textContent = name; view.querySelector('[data-view-desc]').textContent = desc;
+    }
+    function at() { var f = document.activeElement; return list.contains(f) ? f : pick; }
+    function write(t) { input.value = t; run(); input.focus(); }
     input.addEventListener('input', run);
+    input.addEventListener('focus', function () { show(pick); });
+    list.addEventListener('focusin', function (e) { show(e.target.closest('a')); });
+    /* Só quando o ponteiro anda: a lista que muda sob ele, parado, não troca a imagem do item que o Enter abre. */
+    var last = '';
+    list.addEventListener('mousemove', function (e) { var a = e.target.closest('a'), xy = e.clientX + ',' + e.clientY; if (a && xy !== last) show(a); last = xy; });
+    list.addEventListener('mouseleave', function () { show(at()); });
     d.addEventListener('keydown', function (e) {
       var v = shown(), i = v.indexOf(document.activeElement), on = document.activeElement === input, to = null;
       /* Esc fecha de primeira: sem isto, o campo de busca só limparia o texto. */
@@ -162,7 +182,9 @@
         d.close();
         /* A mesma tarefa de novo: o endereço não muda, então a página é avisada aqui. */
         if (a.hash && a.href === location.href) { e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
-      } else if (e.target === d || e.target.closest('[data-qb-close]')) d.close();
+      } else if (e.target.closest('[data-qb-ex]')) write(e.target.closest('[data-qb-ex]').textContent);
+      else if (e.target.closest('[data-qb-reset]')) write('');
+      else if (e.target === d || e.target.closest('[data-qb-close]')) d.close();
     });
     d._qbReset = function () { input.value = ''; run(); };
     run();

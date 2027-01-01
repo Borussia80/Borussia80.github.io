@@ -1,6 +1,6 @@
 # assets/quebec
 
-Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.1.0** do site, direção B.1, ainda não publicada no design system (veja `VERSION`).
+Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.2.0** do site, direção B.1, ainda não publicada no design system (veja `VERSION`).
 
 | Arquivo | Origem no design system | Observação |
 | --- | --- | --- |
@@ -53,3 +53,8 @@ Cabeçalho, rodapé e `<head>` das páginas vêm de `_partials/` via `node tools
 
 - Catálogo: lista com as tarefas que abrem direto, gerada de `_partials/busca.json` no bloco `qb:catalogo`.
 - `.qb-simbolo` alinha o símbolo ao texto da abertura.
+
+## 3.2.0 (01/01/2027)
+
+- Janela de busca com imagem da ferramenta ao lado da lista. Imagens em `telas/`, 720 x 540, uma por ferramenta.
+- Estado inicial com exemplos do que escrever e estado sem resultado com a palavra digitada e volta à lista completa.
