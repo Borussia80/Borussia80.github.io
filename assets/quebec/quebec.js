@@ -74,25 +74,35 @@
   function initCatalog(cat) {
     var input = cat.querySelector('[data-qb-search]'), chips = cat.querySelectorAll('[data-qb-filter]'),
         items = cat.querySelectorAll('[data-qb-item]'), empty = cat.querySelector('[data-qb-empty]'),
-        status = cat.querySelector('[data-qb-status]'), active = 'todas';
+        status = cat.querySelector('[data-qb-status]'), active = 'todas', first = null;
     function run() {
       var q = norm(input ? input.value.trim() : ''), words = terms(q), n = 0;
       function filter(typo) {
         n = 0;
         items.forEach(function (it) {
-          var hay = it._qbTerms = it._qbTerms || split(it.getAttribute('data-search')).concat(known(it.getAttribute('href')));
+          var hay = it._qbTerms = it._qbTerms || split(it.getAttribute('data-search')).concat(known(it.querySelector('a').getAttribute('href')), split(it.querySelector('b').textContent));
           var ok = (active === 'todas' || it.getAttribute('data-category') === active) &&
                    (!q || norm(it.getAttribute('data-search') || it.textContent).indexOf(q) > -1 || (words.length > 0 && words.every(function (w) { return find(hay, w, typo) > -1; })));
           it.hidden = !ok; if (ok) n++;
         });
       }
       filter(false); if (!n) filter(true);
+      /* As tarefas que combinam ficam marcadas; Enter abre a primeira, ou a ferramenta. */
+      first = null;
+      items.forEach(function (it) {
+        it.querySelectorAll('.cat-tarefas a').forEach(function (a) {
+          var hit = !it.hidden && words.length > 0 && words.every(function (w) { return find(split(a.textContent).concat(split(a.getAttribute('data-search'))), w, false) > -1; });
+          a.classList.toggle('is-hit', hit); if (hit && !first) first = a;
+        });
+      });
+      if (q && !first) first = Array.prototype.filter.call(items, function (it) { return !it.hidden; }).map(function (it) { return it.querySelector('a'); })[0];
       if (empty) { empty.hidden = n > 0; var qq = empty.querySelector('[data-qb-query]'); if (qq) qq.textContent = input ? input.value.trim() : ''; }
       if (status) status.textContent = n === 0 ? 'Nenhuma ferramenta encontrada' : n === 1 ? '1 ferramenta encontrada' : n + ' ferramentas encontradas';
     }
     function select(key) { active = key; chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-qb-filter') === key)); }); run(); }
     chips.forEach(function (c) { c.addEventListener('click', function () { select(c.getAttribute('data-qb-filter')); }); });
     if (input) input.addEventListener('input', run);
+    if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && first && !e.isComposing) { e.preventDefault(); first.click(); } });
     cat.querySelectorAll('[data-qb-clear]').forEach(function (b) { b.addEventListener('click', function () { if (input) input.value = ''; select('todas'); if (input) input.focus(); }); });
     run();
   }

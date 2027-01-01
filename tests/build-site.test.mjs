@@ -12,7 +12,7 @@ const walk = (dir, prefix = '') => readdirSync(dir, { withFileTypes: true }).fla
   e.isDirectory() ? walk(join(dir, e.name), prefix + e.name + '/') : [prefix + e.name]);
 assert.deepEqual(walk(dist).sort(), [...manifest.files].sort(), 'dist deve coincidir exatamente com a lista');
 const catalog = readFileSync(join(root, 'index.html'), 'utf8');
-const cards = [...catalog.matchAll(/<a\b[^>]*\bdata-qb-item\b[^>]*>/gi)];
+const cards = [...catalog.matchAll(/<a class="cat-nome"[^>]*>/gi)];
 assert.ok(cards.length > 0, 'catálogo deve ter ferramentas');
 for (const [card] of cards) {
   const href = /\bhref=["']([^"']+)["']/i.exec(card)?.[1];
