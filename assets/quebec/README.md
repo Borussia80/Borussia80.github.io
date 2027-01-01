@@ -1,12 +1,12 @@
 # assets/quebec
 
-Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **1.2.1** (veja `VERSION`).
+Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **1.3.0** (veja `VERSION`).
 
 | Arquivo | Origem no design system | Observação |
 | --- | --- | --- |
 | `tokens.css` | gerado de `tokens.json` | Não editar à mão. `@font-face` aponta para `fonts/` ao lado. |
 | `bundle.css` | `components/bundle.css` | Classes `qb-*`. Carregar depois de `tokens.css`. |
-| `quebec.js` | `scripts/quebec.js` | Tema, menu do celular, busca/filtro do catálogo (`data-qb-*`). Sem dependências; carregar com `defer`. |
+| `quebec.js` | `scripts/quebec.js` | Tema, menu do celular, busca/filtro do catálogo e janela de busca (`data-qb-*`). Sem dependências; carregar com `defer`. |
 | `icons.svg` | grupo Ícones (1.2.0) | Sprite com 42 ícones, gerado do grupo Ícones do design system (grade 24, traço 2). Uso: `<svg class="qb-i"><use href="…/icons.svg?v=1.2.0#nome"/></svg>`. |
 | `theme-head.html` | `scripts/theme-head.html` | Trecho para colar no `<head>`, antes dos CSS. |
 | `fonts/` | `fonts/` | Só os pesos usados: Adventor 700, Inter 400/500/600, JetBrains Mono 400/600. Licenças incluídas. |
@@ -31,3 +31,11 @@ Cabeçalho, rodapé e `<head>` das páginas vêm de `_partials/` via `node tools
 - `tokens.json` e grupo Ícones do design system passam a conter tudo o que a 1.2.0 tinha escrito à mão aqui; a próxima versão gerada não apaga nada.
 - `bundle.css`: `.qb-result > div > span` (antes `.qb-result span`, que esmaecia o rótulo de um `.qb-btn` dentro do resultado e o `qb-icon-tile`). Presets `[data-qb-accent]` e `prefers-reduced-motion` também no bundle, porque o `tokens.css` gerado não expressa seletores nem media queries.
 - `icons.svg`: +9 ícones (external, gauge, wallet, api, code, info, chevron-up, chevron-down, alert). Conjunto único com o design system.
+
+## 1.3.0 (01/01/2027)
+
+- **Janela de busca** em todas as páginas: botão no cabeçalho, `Ctrl+K` e `/`. Acha ferramentas e tarefas, com sinônimos e um erro de digitação. Lista em `_partials/busca.json`.
+- **Abertura:** a busca usa sempre a mesma aba, como os outros links do site. Quem quer outra aba usa `Ctrl`/`Cmd` + clique. O PDF pede confirmação antes de descartar páginas que ainda não foram baixadas, qualquer que seja o link usado.
+- **Catálogo:** o campo da página entende os mesmos sinônimos. O que ele já achava continua sendo achado.
+- Sem mudança de cor, letra ou logotipo.
+- Escrito aqui: replique `quebec.js` e o bloco "v1.3" do `bundle.css` no design system antes de gerar a próxima versão.

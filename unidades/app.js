@@ -92,5 +92,15 @@
   document.getElementById('swap').addEventListener('click', () => {
     [from.value, to.value] = [to.value, from.value]; convert();
   });
+  // Link direto para uma conversão: /unidades/#in-mm abre em polegadas → milímetros. Usado pela janela de busca.
+  function openFromHash() {
+    const [a, b] = location.hash.slice(1).split('-');
+    const group = Object.keys(groups).find(g => [a, b].every(k => groups[g].some(([key]) => key === k)));
+    if (!group) return;
+    category.value = group; options();
+    from.value = a; to.value = b; convert();
+  }
+  addEventListener('hashchange', openFromHash);
   options();
+  openFromHash();
 })();

@@ -100,7 +100,7 @@ export function mountCompressor({ getPdfjs }) {
     'cmpDownload','cmpOriginal','cmpCompressed','cmpReduction','cmpOptimized','cmpDetails','cmpStatus','cmpCancel','cmpRun'].map(id => [id, $(id)]));
   const modeChips = [...document.querySelectorAll('[data-cmp-mode]')];
   const presetChips = [...document.querySelectorAll('[data-cmp-preset]')];
-  const st = { file: null, mode: 'structural', preset: 'equilibrado', controller: null, url: null };
+  const st = { file: null, mode: 'structural', preset: 'equilibrado', controller: null, url: null, pending: false };
 
   const QB = window.QB;
   const status = (text, kind) => QB.status(el.cmpStatus, text, kind);
@@ -109,6 +109,7 @@ export function mountCompressor({ getPdfjs }) {
 
   function clearResult() {
     if (st.url) { URL.revokeObjectURL(st.url); st.url = null; }
+    st.pending = false;
     el.cmpDownload.removeAttribute('href');
     el.cmpResult.hidden = true; el.cmpOptimized.hidden = true; el.cmpDetails.hidden = true;
   }
@@ -182,6 +183,7 @@ export function mountCompressor({ getPdfjs }) {
       : `${plural(result.pages, 'página convertida', 'páginas convertidas')} a ${result.preset.dpi} DPI · qualidade JPEG ${Math.round(result.preset.quality * 100)}%`;
     el.cmpDetails.textContent = details; el.cmpDetails.hidden = false;
     el.cmpResult.hidden = false;
+    st.pending = !optimized; // "Baixar original" devolve o arquivo que a pessoa já tem
     status(optimized ? 'Este PDF já está otimizado.' : `Pronto: ${formatPercent(reductionPercent(original, compressed))} menor.`, 'ok');
   }
 
@@ -234,6 +236,7 @@ export function mountCompressor({ getPdfjs }) {
     render();
   }
 
+  el.cmpDownload.addEventListener('click', () => { st.pending = false; });
   el.cmpRemove.addEventListener('click', () => setFile(null));
   el.cmpRun.addEventListener('click', run);
   el.cmpCancel.addEventListener('click', cancel);
@@ -242,7 +245,8 @@ export function mountCompressor({ getPdfjs }) {
   render();
 
   return {
-    isBusy: () => Boolean(st.controller),
+    // O que se perde ao sair agora. Só escolher o arquivo não conta: nada foi produzido ainda.
+    pending: () => st.controller ? 'A compressão ainda não terminou.' : st.pending ? 'O PDF comprimido ainda não foi baixado.' : '',
     reset() { cancel(); setFile(null); }
   };
 }

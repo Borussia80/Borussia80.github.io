@@ -32,3 +32,7 @@ Não há conversão de arquivos Office, assinatura digital ou OCR. A edição de
 - Os resultados são baixados pelo navegador. A interface não armazena documentos nem usa servidor de processamento.
 
 Sirva a raiz do repositório com um servidor HTTP estático para testar localmente (por exemplo, `python3 -m http.server 8000` e abra `http://localhost:8000/pdf/`). Não abra via `file://`: Web Workers e módulos ES exigem HTTP. O `index.html` usa caminhos relativos para `app.js` e `style.css`.
+
+## Trabalho que ainda não foi baixado
+
+`pendingWork()` em `app.js` diz o que se perderia ao sair. Cada exportação libera só o que entregou: páginas marcadas, giradas ou anotadas que ficaram de fora continuam protegidas, e mudar algo depois de baixar volta a proteger. O compressor responde por si em `pending()`: protege durante a compressão e até o resultado ser baixado. Ao criar uma operação nova, registre a exportação com `snapshot()` e, se ela entrega só parte das páginas, inclua-a em `isPartialMode()`. Testes em `tests/pdf-trabalho.e2e.cjs`.

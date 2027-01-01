@@ -1,0 +1,215 @@
+{
+  "ferramentas": [
+    {
+      "href": "/pdf/",
+      "icone": "doc",
+      "categoria": "documentos",
+      "nome": "Ferramentas PDF",
+      "descricao": "Unir, dividir, comprimir e converter",
+      "termos": "pdf documento arquivo papel converter editar"
+    },
+    {
+      "href": "/diceware/",
+      "icone": "dice",
+      "categoria": "seguranca",
+      "nome": "Diceware",
+      "descricao": "Frase-senha com palavras sorteadas",
+      "termos": "frase-senha frase senha passphrase palavras portugues memoravel memorizar lembrar decorar facil segura seguranca offline"
+    },
+    {
+      "href": "/senhas/",
+      "icone": "key",
+      "categoria": "seguranca",
+      "nome": "Senhas aleatórias",
+      "descricao": "Tamanho e caracteres à sua escolha",
+      "termos": "senha password codigo gerador gerar criar forte segura aleatoria letras numeros simbolos wifi seguranca"
+    },
+    {
+      "href": "/unidades/",
+      "icone": "swap",
+      "categoria": "conversao",
+      "nome": "Conversor de unidades",
+      "descricao": "Comprimento, massa, temperatura",
+      "termos": "unidade converter conversao medida comprimento distancia massa peso temperatura volume area polegada milimetro centimetro metro quilometro milha pe libra onca quilo grama tonelada galao litro hectare celsius fahrenheit kelvin"
+    },
+    {
+      "href": "/diagramas/",
+      "icone": "diagram",
+      "categoria": "documentos",
+      "nome": "Editor de diagramas",
+      "descricao": "Fluxogramas com saída em SVG ou PNG",
+      "termos": "diagrama fluxograma fluxo organograma processo esquema mermaid sequencia estados desenhar desenho svg png"
+    },
+    {
+      "href": "/3d/",
+      "icone": "cube",
+      "categoria": "engenharia",
+      "nome": "Visualizador 3D",
+      "descricao": "STL, OBJ, PLY e GLB, com dimensões",
+      "termos": "3d cad stl obj ply glb modelo peca solido malha impressao dimensoes medir medida abrir ver engenharia"
+    }
+  ],
+  "tarefas": [
+    {
+      "href": "/pdf/#merge",
+      "icone": "merge",
+      "nome": "Unir PDF",
+      "descricao": "Combine arquivos na ordem que você escolher",
+      "termos": "unir juntar combinar mesclar fundir anexar agrupar concatenar merge varios"
+    },
+    {
+      "href": "/pdf/#compress",
+      "icone": "compress",
+      "nome": "Comprimir PDF",
+      "descricao": "Reduza o tamanho mantendo o texto ou recompactando as páginas",
+      "termos": "comprimir compactar reduzir diminuir encolher otimizar menor leve pesado tamanho email anexo"
+    },
+    {
+      "href": "/pdf/#split",
+      "icone": "split",
+      "nome": "Dividir PDF",
+      "descricao": "Separe páginas por intervalos em um ZIP",
+      "termos": "dividir separar partir quebrar cortar desmembrar split paginas"
+    },
+    {
+      "href": "/pdf/#organize",
+      "icone": "grid",
+      "nome": "Organizar PDF",
+      "descricao": "Reordene ou remova páginas",
+      "termos": "organizar ordenar reordenar ordem mudar mover remover excluir apagar deletar tirar paginas"
+    },
+    {
+      "href": "/pdf/#extract",
+      "icone": "extract",
+      "nome": "Extrair páginas",
+      "descricao": "Selecione e baixe só as páginas desejadas",
+      "termos": "extrair selecionar copiar tirar paginas pdf"
+    },
+    {
+      "href": "/pdf/#rotate",
+      "icone": "rotate",
+      "nome": "Girar PDF",
+      "descricao": "Corrija a orientação de cada página",
+      "termos": "girar virar rotacionar rodar orientacao deitado torto paginas"
+    },
+    {
+      "href": "/pdf/#imageToPdf",
+      "icone": "image",
+      "nome": "Imagem para PDF",
+      "descricao": "Transforme JPG e PNG em PDF",
+      "termos": "imagem imagens foto fotografia jpg jpeg png converter transformar pdf"
+    },
+    {
+      "href": "/pdf/#pdfToPng",
+      "icone": "image-export",
+      "nome": "PDF para imagem",
+      "descricao": "Exporte páginas em PNG ou JPG, uma ou várias",
+      "termos": "pdf imagem imagens foto jpg jpeg png converter transformar exportar"
+    },
+    {
+      "href": "/pdf/#edit",
+      "icone": "text",
+      "nome": "Adicionar texto",
+      "descricao": "Insira texto em uma cópia do PDF",
+      "termos": "adicionar escrever inserir colocar preencher digitar anotar texto pdf"
+    },
+    {
+      "href": "/pdf/#number",
+      "icone": "hash",
+      "nome": "Numerar páginas",
+      "descricao": "Escolha o número inicial e a posição",
+      "termos": "numerar numero numeracao paginar paginacao paginas pdf"
+    },
+    {
+      "href": "/pdf/#read",
+      "icone": "chat",
+      "nome": "Perguntar ao PDF",
+      "descricao": "Encontre trechos com indicação de página",
+      "termos": "perguntar procurar buscar pesquisar encontrar achar localizar trecho ler pdf"
+    },
+    {
+      "href": "/unidades/#in-mm",
+      "icone": "swap",
+      "nome": "Polegadas em milímetros",
+      "descricao": "Conversor de unidades",
+      "termos": "polegada in milimetro mm converter"
+    },
+    {
+      "href": "/unidades/#mm-in",
+      "icone": "swap",
+      "nome": "Milímetros em polegadas",
+      "descricao": "Conversor de unidades",
+      "termos": "milimetro mm polegada in converter"
+    },
+    {
+      "href": "/unidades/#ft-m",
+      "icone": "swap",
+      "nome": "Pés em metros",
+      "descricao": "Conversor de unidades",
+      "termos": "pe pes ft metro m converter"
+    },
+    {
+      "href": "/unidades/#m-ft",
+      "icone": "swap",
+      "nome": "Metros em pés",
+      "descricao": "Conversor de unidades",
+      "termos": "metro m pe pes ft converter"
+    },
+    {
+      "href": "/unidades/#mi-km",
+      "icone": "swap",
+      "nome": "Milhas em quilômetros",
+      "descricao": "Conversor de unidades",
+      "termos": "milha mi quilometro km converter"
+    },
+    {
+      "href": "/unidades/#km-mi",
+      "icone": "swap",
+      "nome": "Quilômetros em milhas",
+      "descricao": "Conversor de unidades",
+      "termos": "quilometro km milha mi converter"
+    },
+    {
+      "href": "/unidades/#lb-kg",
+      "icone": "swap",
+      "nome": "Libras em quilos",
+      "descricao": "Conversor de unidades",
+      "termos": "libra lb quilo quilograma kg converter"
+    },
+    {
+      "href": "/unidades/#kg-lb",
+      "icone": "swap",
+      "nome": "Quilos em libras",
+      "descricao": "Conversor de unidades",
+      "termos": "quilo quilograma kg libra lb converter"
+    },
+    {
+      "href": "/unidades/#F-C",
+      "icone": "swap",
+      "nome": "Fahrenheit em Celsius",
+      "descricao": "Conversor de unidades",
+      "termos": "fahrenheit grau temperatura celsius centigrado grau temperatura converter"
+    },
+    {
+      "href": "/unidades/#C-F",
+      "icone": "swap",
+      "nome": "Celsius em Fahrenheit",
+      "descricao": "Conversor de unidades",
+      "termos": "celsius centigrado grau temperatura fahrenheit grau temperatura converter"
+    },
+    {
+      "href": "/unidades/#gal-L",
+      "icone": "swap",
+      "nome": "Galões em litros",
+      "descricao": "Conversor de unidades",
+      "termos": "galao galoes gal litro l converter"
+    },
+    {
+      "href": "/unidades/#L-gal",
+      "icone": "swap",
+      "nome": "Litros em galões",
+      "descricao": "Conversor de unidades",
+      "termos": "litro l galao galoes gal converter"
+    }
+  ]
+}
