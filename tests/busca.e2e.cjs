@@ -14,7 +14,8 @@ const FRASES = {
   'foto para pdf': '/pdf/#imageToPdf', 'pdf para jpg': '/pdf/#pdfToPng', 'escrever no pdf': '/pdf/#edit', 'paginação': '/pdf/#number',
   'password': '/senhas/', 'senha forte': '/senhas/', 'senha fácil de lembrar': '/diceware/', 'frase-senha': '/diceware/',
   'polegadas em mm': '/unidades/#in-mm', 'mm para polegadas': '/unidades/#mm-in', 'libras para quilos': '/unidades/#lb-kg', 'fahrenheit em celsius': '/unidades/#F-C',
-  'fluxograma': '/diagramas/', 'organograma': '/diagramas/', 'abrir stl': '/3d/', 'medir peça': '/3d/',
+  'fluxograma': '/diagramas/', 'organograma': '/diagramas/', 'prazo em dias úteis': '/dias-uteis/#t-somar', 'quantos dias úteis entre datas': '/dias-uteis/#t-contar', 'feriados 2027': '/dias-uteis/', 'lista de feriados': '/dias-uteis/#t-feriados', 'feriado': '/dias-uteis/', 'tarefas': '/eisenhower/', 'prioridade': '/eisenhower/',
+  'abrir stl': '/3d/', 'medir peça': '/3d/',
   'comprmir': '/pdf/#compress', 'jutnar': '/pdf/#merge'
 };
 
@@ -34,7 +35,7 @@ const FRASES = {
       await p.focus('#swap'); await p.keyboard.press('/');
       assert.equal(await aberta(p), true); assert.equal(await foco(p), 'search');
       await p.keyboard.press('ArrowDown'); assert.equal(await foco(p), '/pdf/');
-      await p.keyboard.press('End'); assert.equal(await foco(p), '/3d/');
+      await p.keyboard.press('End'); assert.equal(await foco(p), '/eisenhower/');
       await p.keyboard.press('Home'); assert.equal(await foco(p), '/pdf/');
       await p.keyboard.press('ArrowUp'); assert.equal(await foco(p), 'search');
       await p.keyboard.type('sen'); await p.keyboard.press('ArrowDown'); await p.keyboard.type('ha');
@@ -66,6 +67,7 @@ const FRASES = {
       for (const u of diretos) {
         const q = await ctx.newPage(); await q.goto(base + u); const k = u.split('#')[1];
         if (u.startsWith('/pdf/')) await q.waitForFunction(() => [...document.querySelectorAll('#tools, #workspace, #compressor')].some(e => !e.hidden && e.offsetParent), null, { timeout: 8000 }).catch(() => { throw Error(u + ' não abriu a operação'); });
+        else if (u.startsWith('/dias-uteis/')) { await q.waitForSelector('html[data-du-pronto="1"]'); await q.waitForTimeout(150); const y = await q.evaluate(k => document.getElementById(k).getBoundingClientRect().top, k); assert.ok(y > -5 && y < 640, `${u} parou em ${y}`); }
         else assert.equal(await q.evaluate(() => document.getElementById('from').value + '-' + document.getElementById('to').value), k, u);
         await q.close();
       }
@@ -99,7 +101,7 @@ const FRASES = {
       const { ctx, p } = await nova({}, '/'); await p.keyboard.press('/');
       assert.equal(await aberta(p), false); assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-qb-search')), true);
       const visiveis = async t => { await p.fill('[data-qb-search]', t); return p.$$eval('[data-qb-item]', as => as.filter(a => !a.hidden).map(a => a.getAttribute('href'))); };
-      assert.deepEqual(await visiveis(''), ['/pdf/', '/diceware/', '/senhas/', '/unidades/', '/diagramas/', '/3d/']);
+      assert.deepEqual(await visiveis(''), ['/pdf/', '/diceware/', '/senhas/', '/unidades/', '/diagramas/', '/3d/', '/dias-uteis/', '/eisenhower/']);
       assert.deepEqual(await visiveis('juntar dois pdfs'), ['/pdf/']); assert.deepEqual(await visiveis('password'), ['/senhas/']);
       assert.deepEqual(await visiveis('ordenar tamanho'), ['/pdf/']); assert.ok((await visiveis('idade')).includes('/unidades/'), 'trecho no meio da palavra continua valendo');
       assert.deepEqual(await visiveis('bolo de cenoura'), []); assert.equal(await p.locator('[data-qb-empty]').isVisible(), true);
@@ -110,7 +112,7 @@ const FRASES = {
       for (const width of [320, 390]) {
         const { ctx, p } = await nova({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true }, '/unidades/');
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
-        await p.tap('.qb-menu-btn'); assert.equal(await p.locator('.qb-mobile-nav a').count(), 7); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
+        await p.tap('.qb-menu-btn'); assert.equal(await p.locator('.qb-mobile-nav a').count(), 9); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
         await p.tap('[data-qb-open]'); await p.waitForTimeout(260);
         assert.equal(await p.locator('.qb-mobile-nav').isVisible(), false, 'o menu fecha quando a busca abre'); assert.equal(await foco(p), 'search');
         await p.evaluate(() => { const v = window.visualViewport; Object.defineProperty(v, 'height', { value: 464, configurable: true }); v.dispatchEvent(new Event('resize')); });

@@ -49,7 +49,7 @@ jobs:
         run: node tools/build-site.mjs
       - name: Playwright
         run: |
-          npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
+          npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1 ical.js@2.2.1
           npx playwright install --with-deps chromium
       - name: Dias úteis (ponta a ponta)
         run: SCREENSHOT_DIR=test-results/capturas node tests/dias-uteis.e2e.cjs
