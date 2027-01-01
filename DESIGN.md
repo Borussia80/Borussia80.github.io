@@ -1,6 +1,6 @@
 # DESIGN.md: quebec, direção B.1
 
-Situação em 1º/01/2027: direção B.1 aprovada por Roberto como base. Entra em PRs incrementais, e cada um espera a aprovação dele antes de ir para a `main`. Este arquivo descreve o conjunto completo; catálogo, janela de busca com prévia e disposição do conversor e das senhas entram depois da base visual.
+Situação em 1º/01/2027: direção B.1 aprovada por Roberto como base. Entra em PRs incrementais, e cada um espera a aprovação dele antes de ir para a `main`.
 
 ## Princípio
 A casa é neutra. O produto e o resultado aparecem grandes. O azul quebec assina e indica o que fazer.
