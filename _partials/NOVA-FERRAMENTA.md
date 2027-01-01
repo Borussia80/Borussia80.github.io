@@ -7,10 +7,11 @@ Cada ferramenta é uma **página fina**: a interface vem do quebec (casca, compo
 1. Copie `_partials/modelo-ferramenta.html` para `PASTA/index.html` e crie `PASTA/app.js`.
 2. Acrescente a ferramenta em `_partials/site.json` (`id` = nome da pasta, `label` curto para o menu, `footer` para o rodapé).
 3. Rode `node tools/shell.mjs`. Ele preenche `<head>`, cabeçalho e rodapé de **todas** as páginas; o menu novo aparece em todas de uma vez.
-4. Adicione o card no catálogo (`index.html`): `data-category`, `data-search` e o contador do chip da categoria.
+4. Acrescente a ferramenta e as tarefas dela em `_partials/busca.json` e rode `node tools/shell.mjs` de novo. `termos` leva os sinônimos que a pessoa digitaria. Uma tarefa pode apontar para `/pasta/#operacao`, se a página souber abrir nesse ponto (veja `/pdf/app.js`).
+5. Adicione o card no catálogo (`index.html`): `data-category`, `data-search` e o contador do chip da categoria.
    Registre explicitamente cada arquivo público, inclusive os das ferramentas beta, em `tools/site-public-files.json`. Uma pasta nova na raiz sem classificação faz o build falhar.
-5. Rode as verificações (as mesmas do CI):
-   `node tools/check-tokens.mjs && node tools/shell.mjs --check && node tests/tool-smoke.cjs && node tests/build-site.test.mjs`
+6. Rode as verificações (as mesmas do CI):
+   `node tools/check-tokens.mjs && node tools/shell.mjs --check && node tests/tool-smoke.cjs && node tests/build-site.test.mjs && node tools/build-site.mjs && node tests/busca.e2e.cjs`
 
 ## Beta (burn-in) antes do catálogo
 

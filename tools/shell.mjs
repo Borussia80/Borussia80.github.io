@@ -20,12 +20,17 @@ function nav(active) { return site.nav.map(n => `<a href="${n.href}"${n.id === a
 const tools = site.nav.filter(n => n.footer).map(n => `<li><a href="${n.href}">${esc(n.footer)}</a></li>`).join('');
 const apps = site.apps.map(a => a.href ? `<li><a href="${a.href}" rel="noopener noreferrer">${esc(a.label)}</a></li>` : `<li><span class="qb-soon">${esc(a.label)}</span></li>`).join('');
 
+// Janela de busca: ferramentas e tarefas vêm de _partials/busca.json.
+const busca = JSON.parse(readFileSync(join(root, '_partials/busca.json'), 'utf8'));
+const item = (b, tarefa) => `<li${tarefa ? ' hidden' : ''}><a href="${b.href}" ${tarefa ? 'data-qb-task' : 'data-qb-tool'} data-search="${esc(b.termos)}"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=${site.version}#${b.icone}"/></svg><b>${esc(b.nome)}</b><small>${esc(b.descricao)}</small></a></li>`;
+const itens = [...busca.ferramentas.map(b => item(b, false)), ...busca.tarefas.map(b => item(b, true))].join('\n');
+
 const blocks = {
   head: () => fill(part('head.html'), { v: site.version }),
   header: attrs => {
     const active = /active="([^"]*)"/.exec(attrs)?.[1] ?? '';
     if (active && !site.nav.some(n => n.id === active)) throw Error(`active="${active}" não existe em site.json`);
-    return fill(part('header.html'), { v: site.version, nav: nav(active) });
+    return fill(part('header.html'), { v: site.version, nav: nav(active), busca: itens });
   },
   footer: () => fill(part('footer.html'), { v: site.version, tagline: esc(site.tagline), tools, apps })
 };

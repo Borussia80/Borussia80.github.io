@@ -8,7 +8,7 @@ function element(value = '') {
 const ids = Object.fromEntries(['category','value','from','to','result','formula','status','swap'].map(id=>[id,element()]));
 ids.category.value='length'; ids.value.value='1000';
 const doc={getElementById:id=>ids[id]};
-vm.runInNewContext(fs.readFileSync('unidades/app.js','utf8'),{document:doc,Option:function(label,value){this.label=label;this.value=value;},Intl,Number,Math,Object});
+vm.runInNewContext(fs.readFileSync('unidades/app.js','utf8'),{document:doc,Option:function(label,value){this.label=label;this.value=value;},location:{hash:''},addEventListener(){},Intl,Number,Math,Object});
 function change(cat,v,origin,target){ids.category.value=cat;ids.category.listeners.change();ids.value.value=v;ids.from.value=origin;ids.to.value=target;ids.value.listeners.input();return ids.result.textContent;}
 assert.equal(change('length','1000','m','km'),'1 km');
 assert.equal(change('temperature','0','C','F'),'32 °F');

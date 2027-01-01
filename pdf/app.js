@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const elements = Object.fromEntries(['files','drop','work','pages','count','fileInfo','status','clear','exportAll','exportSelected','exportImages','imageFormat','imageScope','selectAll','selectNone','numberStart','numberPosition','addMore','activePage','annotation','x','y','fontSize','color','askForm','question','conversation','workspace','catalog','backToTools','workflowTitle','workflowDescription','dropTitle','dropHint','splitBox','splitRanges','exportSplit','tools'].map(id => [id, $(id)]));
-const state = { sources: [], pages: [], active: null, busy: false, pdfjs: null, mode: 'merge' };
+const state = { sources: [], pages: [], active: null, busy: false, pdfjs: null, mode: 'merge', unsaved: false };
 const workflows = {
   merge: ['Unir PDF', 'Adicione vários PDFs e organize as páginas antes de baixar.'],
   split: ['Dividir PDF', 'Indique os intervalos e baixe cada parte em um arquivo ZIP.'],
@@ -30,6 +30,7 @@ function download(bytes, name, mime) {
   const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  state.unsaved = false;
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
@@ -77,8 +78,12 @@ function closeCompressor() {
   compressor?.reset();
 }
 
+// Páginas montadas e ainda não baixadas. "Perguntar ao PDF" não gera arquivo, então não tem o que perder.
+function hasUnsaved() { return state.unsaved && state.pages.length > 0 && state.mode !== 'read'; }
+
 async function openTool(mode) {
   if (state.busy || !workflows[mode]) return;
+  if (state.mode !== mode && hasUnsaved() && !confirm(`Abrir “${workflows[mode][0]}” fecha os arquivos que você adicionou e ainda não baixou. Continuar?`)) return;
   if (mode === 'compress') {
     if (state.pages.length) await clearDocuments();
     state.mode = mode;
@@ -186,6 +191,7 @@ function syncAnnotationForm() {
 }
 
 function renderPages() {
+  state.unsaved = state.pages.length > 0;
   elements.pages.replaceChildren();
   const observer = new IntersectionObserver((records, obs) => {
     for (const record of records) if (record.isIntersecting) {
@@ -251,6 +257,7 @@ function saveAnnotation() {
   const x = Number(elements.x.value), y = Number(elements.y.value), size = Number(elements.fontSize.value);
   if (![x,y,size].every(Number.isFinite) || x < 0 || x > 95 || y < 5 || y > 100 || size < 8 || size > 48) { status('Confira posição e tamanho do texto.', true); return; }
   state.active.annotation = text ? { text, x, y, size, color: elements.color.value } : null;
+  state.unsaved = true;
   status(text ? 'Texto pronto para entrar no PDF exportado.' : 'Texto removido da página ativa.');
 }
 
@@ -495,3 +502,12 @@ try {
   state.pdfjs.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs-dist-4.10.38/build/pdf.worker.min.mjs';
   status('Pronto para receber seus arquivos.');
 } catch (err) { status(`Não foi possível carregar as bibliotecas PDF: ${err.message}. Confira sua conexão e atualize a página.`, true); }
+// Link direto para uma operação: /pdf/#compress abre em "Comprimir PDF". Usado pela janela de busca.
+function openFromHash() {
+  const key = location.hash.slice(1);
+  if (Object.hasOwn(workflows, key)) openTool(key);
+}
+addEventListener('hashchange', openFromHash);
+openFromHash();
+// Sair da página por qualquer link, pela busca ou fechando a aba: o navegador confirma antes de perder o trabalho.
+addEventListener('beforeunload', event => { if (hasUnsaved()) event.preventDefault(); });

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'diceware-pwa-v18-quebec-1.2.1';
+const CACHE_NAME = 'diceware-pwa-v19-quebec-1.3.0';
 const APP_SHELL = [
   './', './manifest.webmanifest', './icon.svg', './wordlists.js', './AUDITORIA-LISTAS.md',
   './style.css?v=3', './app.js?v=1', './register-sw.js?v=1', '../assets/quebec/theme-head.js?v=1', '../lib/entropia-markov.js?v=1', '../lib/senhas-core.js?v=1',
-  '../assets/quebec/tokens.css?v=1.2.1', '../assets/quebec/bundle.css?v=1.2.1',
-  '../assets/quebec/quebec.js?v=1.2.1', '../assets/quebec/icons.svg?v=1.2.1',
+  '../assets/quebec/tokens.css?v=1.3.0', '../assets/quebec/bundle.css?v=1.3.0',
+  '../assets/quebec/quebec.js?v=1.3.0', '../assets/quebec/icons.svg?v=1.3.0',
   '../assets/quebec/fonts/Inter-400.woff2', '../assets/quebec/fonts/Inter-500.woff2',
   '../assets/quebec/fonts/Inter-600.woff2', '../assets/quebec/fonts/JetBrainsMono-400.woff2',
   '../assets/quebec/fonts/JetBrainsMono-600.woff2', '../assets/quebec/fonts/TeXGyreAdventor-700.woff2',
