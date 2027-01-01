@@ -1,4 +1,4 @@
-const CACHE_NAME = 'diceware-pwa-v24-quebec-3.3.0';
+const CACHE_NAME = 'diceware-pwa-v25-quebec-3.3.0';
 const APP_SHELL = [
   './', './manifest.webmanifest', './icon.svg', './wordlists.js', './AUDITORIA-LISTAS.md',
   './style.css?v=5', './app.js?v=1', './register-sw.js?v=1', '../assets/quebec/theme-head.js?v=1', '../lib/entropia-markov.js?v=1', '../lib/senhas-core.js?v=1',
