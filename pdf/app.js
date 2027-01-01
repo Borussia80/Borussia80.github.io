@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const elements = Object.fromEntries(['files','drop','work','pages','count','fileInfo','status','clear','exportAll','exportSelected','exportImages','imageFormat','imageScope','selectAll','selectNone','numberStart','numberPosition','addMore','activePage','annotation','x','y','fontSize','color','askForm','question','conversation','workspace','catalog','backToTools','workflowTitle','workflowDescription','dropTitle','dropHint','splitBox','splitRanges','exportSplit','tools'].map(id => [id, $(id)]));
-const state = { sources: [], pages: [], active: null, busy: false, pdfjs: null, mode: 'merge', unsaved: false };
+const state = { sources: [], pages: [], active: null, busy: false, pdfjs: null, mode: 'merge', exported: null };
 const workflows = {
   merge: ['Unir PDF', 'Adicione vários PDFs e organize as páginas antes de baixar.'],
   split: ['Dividir PDF', 'Indique os intervalos e baixe cada parte em um arquivo ZIP.'],
@@ -30,7 +30,6 @@ function download(bytes, name, mime) {
   const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-  state.unsaved = false;
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
@@ -55,7 +54,7 @@ function updateControls() {
 
 async function clearDocuments() {
   for (const source of state.sources) await source.reader.destroy();
-  state.sources = []; state.pages = []; state.active = null;
+  state.sources = []; state.pages = []; state.active = null; state.exported = null;
   elements.files.value = ''; elements.splitRanges.value = '';
   renderPages();
 }
@@ -67,7 +66,7 @@ async function openCompressor() {
   section.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (compressor) return;
   try {
-    const { mountCompressor } = await import('./compress.js?v=3');
+    const { mountCompressor } = await import('./compress.js?v=4');
     compressor = mountCompressor({ getPdfjs: () => state.pdfjs });
   } catch (err) {
     window.QB?.status('cmpStatus', `Não foi possível carregar o compressor: ${err.message}. Confira sua conexão e atualize a página.`, 'error');
@@ -78,12 +77,43 @@ function closeCompressor() {
   compressor?.reset();
 }
 
-// Páginas montadas e ainda não baixadas. "Perguntar ao PDF" não gera arquivo, então não tem o que perder.
-function hasUnsaved() { return state.unsaved && state.pages.length > 0 && state.mode !== 'read'; }
+/* ---------- Trabalho que ainda não foi baixado ----------
+   Uma exportação só libera o que ela entregou. Baixar parte das páginas não conta como baixar tudo:
+   páginas marcadas, giradas ou anotadas que ficaram de fora continuam protegidas. */
+const pageKey = page => `${state.sources.indexOf(page.source)}:${page.index}:${page.rotation}:${JSON.stringify(page.annotation)}`;
+const orderKey = () => state.pages.map(page => `${state.sources.indexOf(page.source)}:${page.index}`).join();
+const optionsKey = () => state.mode === 'split' ? elements.splitRanges.value.replace(/\s/g, '') : state.mode === 'number' ? `${elements.numberStart.value}:${elements.numberPosition.value}` : '';
+// Operações que entregam só parte das páginas. Nelas, página que ninguém tocou é igual à do arquivo original.
+const isPartialMode = () => ['split','extract','pdfToPng'].includes(state.mode);
+const needsDelivery = page => !isPartialMode() || Boolean(page.rotation || page.annotation || (page.selected && state.mode !== 'split'));
 
+// O retrato é tirado antes de gerar o arquivo: o que mudar durante a geração não conta como entregue.
+function snapshot(pages) {
+  const before = isPartialMode() && state.exported ? state.exported.pages : [];
+  return { pages: new Set([...before, ...pages.map(pageKey)]), order: orderKey(), options: optionsKey() };
+}
+
+// Devolve a frase que explica o que se perderia, ou '' se não há nada a perder.
+function pendingWork() {
+  if (state.mode === 'compress') return compressor?.pending() ?? '';
+  // "Perguntar ao PDF" não gera arquivo.
+  if (state.mode === 'read') return '';
+  if (state.busy) return 'O arquivo ainda está sendo preparado.';
+  if (!state.pages.length) return '';
+  if (!state.exported) return 'As páginas que você adicionou ainda não foram baixadas.';
+  const changed = state.exported.order !== orderKey() || state.exported.options !== optionsKey() ||
+    state.pages.some(page => needsDelivery(page) && !state.exported.pages.has(pageKey(page)));
+  return changed ? 'Há mudanças que não entraram no que você já baixou.' : '';
+}
+function confirmDiscard(action) {
+  const work = pendingWork();
+  return !work || confirm(`${work} ${action} descarta isso. Continuar?`);
+}
+
+// Devolve false quando a pessoa prefere ficar onde está.
 async function openTool(mode) {
-  if (state.busy || !workflows[mode]) return;
-  if (state.mode !== mode && hasUnsaved() && !confirm(`Abrir “${workflows[mode][0]}” fecha os arquivos que você adicionou e ainda não baixou. Continuar?`)) return;
+  if (state.busy || !workflows[mode]) return false;
+  if (state.mode !== mode && !confirmDiscard(`Abrir “${workflows[mode][0]}”`)) return false;
   if (mode === 'compress') {
     if (state.pages.length) await clearDocuments();
     state.mode = mode;
@@ -152,6 +182,7 @@ async function addFiles(files) {
       reader = await state.pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
       const source = { name: file.name, document, reader, text: new Map() };
       state.sources.push(source);
+      state.exported = null;
       reader = null;
       for (let i = 0; i < total; i++) state.pages.push({ source, index: i, rotation: 0, selected: false, annotation: null });
     } catch (err) {
@@ -191,7 +222,6 @@ function syncAnnotationForm() {
 }
 
 function renderPages() {
-  state.unsaved = state.pages.length > 0;
   elements.pages.replaceChildren();
   const observer = new IntersectionObserver((records, obs) => {
     for (const record of records) if (record.isIntersecting) {
@@ -257,7 +287,6 @@ function saveAnnotation() {
   const x = Number(elements.x.value), y = Number(elements.y.value), size = Number(elements.fontSize.value);
   if (![x,y,size].every(Number.isFinite) || x < 0 || x > 95 || y < 5 || y > 100 || size < 8 || size > 48) { status('Confira posição e tamanho do texto.', true); return; }
   state.active.annotation = text ? { text, x, y, size, color: elements.color.value } : null;
-  state.unsaved = true;
   status(text ? 'Texto pronto para entrar no PDF exportado.' : 'Texto removido da página ativa.');
 }
 
@@ -372,6 +401,7 @@ async function exportSplit() {
   let groups;
   try { groups = parseRanges(elements.splitRanges.value, state.pages.length); }
   catch (err) { status(err.message, true); return; }
+  const delivered = snapshot(groups.flat().map(index => state.pages[index]));
   setBusy(true); status('Criando as partes do PDF…');
   try {
     const files = [];
@@ -379,6 +409,7 @@ async function exportSplit() {
       files.push([`parte-${String(i + 1).padStart(2, '0')}.pdf`, await compose(groups[i].map(index => state.pages[index]))]);
     }
     download(zip(files), 'quebec-pdf-dividido.zip', 'application/zip');
+    state.exported = delivered;
     status(`${files.length} parte${files.length === 1 ? '' : 's'} pronta${files.length === 1 ? '' : 's'} para baixar.`);
   } catch (err) { status(`Não foi possível dividir o PDF: ${err.message}`, true); }
   finally { setBusy(false); }
@@ -389,10 +420,12 @@ async function runExport(pages, suffix) {
   let numbering = null;
   try { if (state.mode === 'number') numbering = numberSettings(); }
   catch (err) { status(err.message, true); return; }
+  const delivered = snapshot(pages);
   setBusy(true); status('Preparando o PDF…');
   try {
     const bytes = await compose(pages, numbering);
     download(bytes, `quebec-pdf-${suffix}.pdf`, 'application/pdf');
+    state.exported = delivered;
     status(`PDF com ${pages.length} página${pages.length === 1 ? '' : 's'} pronto para baixar.`);
   } catch (err) { status(`Não foi possível criar o PDF: ${err.message}`, true); }
   finally { setBusy(false); }
@@ -405,6 +438,7 @@ async function exportImages() {
   if (!pages.length) { status('Selecione ao menos uma página.', true); return; }
   if (pages.length > MAX_IMAGES) { status(`Selecione até ${MAX_IMAGES} páginas por conversão.`, true); return; }
   const jpeg = elements.imageFormat.value === 'jpeg', extension = jpeg ? 'jpg' : 'png', mime = jpeg ? 'image/jpeg' : 'image/png';
+  const delivered = snapshot(pages);
   setBusy(true); status(`Convertendo ${pages.length} página${pages.length === 1 ? '' : 's'}…`);
   try {
     const files = [];
@@ -422,6 +456,7 @@ async function exportImages() {
     }
     if (files.length === 1) download(files[0][1], files[0][0], mime);
     else download(zip(files), 'quebec-paginas-imagens.zip', 'application/zip');
+    state.exported = delivered;
     status(`${files.length} ${files.length === 1 ? 'imagem pronta' : 'imagens prontas'} para baixar.`);
   } catch (err) { status(`Não foi possível gerar a imagem: ${err.message}`, true); }
   finally { setBusy(false); }
@@ -492,7 +527,7 @@ for (const filter of document.querySelectorAll('[data-filter]')) filter.addEvent
   for (const card of document.querySelectorAll('[data-tool]')) card.hidden = filter.dataset.filter !== 'all' && card.dataset.category !== filter.dataset.filter;
 });
 elements.backToTools.addEventListener('click', () => { elements.workspace.hidden = true; elements.tools.hidden = true; elements.catalog.scrollIntoView({ behavior: 'smooth' }); });
-$('cmpBack').addEventListener('click', () => { closeCompressor(); elements.catalog.scrollIntoView({ behavior: 'smooth' }); });
+$('cmpBack').addEventListener('click', () => { if (!confirmDiscard('Voltar às ferramentas')) return; closeCompressor(); elements.catalog.scrollIntoView({ behavior: 'smooth' }); });
 for (const id of ['annotation','x','y','fontSize','color']) elements[id].addEventListener('input', saveAnnotation);
 elements.askForm.addEventListener('submit', async e => { e.preventDefault(); const question = elements.question.value.trim(); if (question) { elements.question.value = ''; await ask(question); } });
 updateControls();
@@ -503,11 +538,25 @@ try {
   status('Pronto para receber seus arquivos.');
 } catch (err) { status(`Não foi possível carregar as bibliotecas PDF: ${err.message}. Confira sua conexão e atualize a página.`, true); }
 // Link direto para uma operação: /pdf/#compress abre em "Comprimir PDF". Usado pela janela de busca.
-function openFromHash() {
+async function openFromHash() {
   const key = location.hash.slice(1);
-  if (Object.hasOwn(workflows, key)) openTool(key);
+  if (!Object.hasOwn(workflows, key)) return;
+  if (await openTool(key) === false) history.replaceState(null, '', `#${state.mode}`);
 }
 addEventListener('hashchange', openFromHash);
 openFromHash();
-// Sair da página por qualquer link, pela busca ou fechando a aba: o navegador confirma antes de perder o trabalho.
-addEventListener('beforeunload', event => { if (hasUnsaved()) event.preventDefault(); });
+
+// Qualquer link que troque de página pergunta aqui, com a frase certa. Inclui os do menu e da busca, e vale também
+// no iPhone, onde o navegador não mostra a própria confirmação.
+let leaving = false;
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]');
+  if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === '_blank' || link.hasAttribute('download')) return;
+  const to = new URL(link.href);
+  const samePage = to.origin === location.origin && to.pathname === location.pathname && to.search === location.search;
+  if (!/^https?:$/.test(to.protocol) || (samePage && to.href.includes('#')) || !pendingWork()) return;
+  if (confirmDiscard('Sair desta página')) { leaving = true; setTimeout(() => { leaving = false; }, 1000); }
+  else event.preventDefault();
+}, true);
+// Fechar a aba, atualizar ou voltar: quem pergunta é o navegador.
+addEventListener('beforeunload', event => { if (!leaving && pendingWork()) event.preventDefault(); });

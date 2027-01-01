@@ -61,6 +61,8 @@ jobs:
         run: node tests/csp.e2e.cjs
       - name: Janela de busca
         run: node tests/busca.e2e.cjs
+      - name: Trabalho não baixado no PDF
+        run: node tests/pdf-trabalho.e2e.cjs
       - name: Acessibilidade (axe-core, WCAG 2.1 AA)
         run: node tests/a11y.e2e.cjs
       - uses: actions/upload-artifact@v4

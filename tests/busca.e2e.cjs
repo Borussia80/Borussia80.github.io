@@ -1,4 +1,4 @@
-// Janela de busca de ferramentas: teclado, sinônimos, links diretos, abertura na mesma aba, proteção do trabalho no PDF, celular e movimento reduzido.
+// Janela de busca de ferramentas: teclado, sinônimos, links diretos, abertura na mesma aba, celular e movimento reduzido.
 // Uso: node tools/build-site.mjs && node tests/busca.e2e.cjs
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -94,23 +94,6 @@ const FRASES = {
       await p.click('#swap'); assert.equal(await p.inputValue('#from'), 'mm');
       await p.keyboard.press('Control+k'); await p.keyboard.type('polegadas em mm'); await p.keyboard.press('Enter');
       await p.waitForFunction(() => document.getElementById('from').value === 'in'); assert.equal(await aberta(p), false); await ctx.close();
-    });
-    await passo('PDF: confirma antes de perder páginas que não foram baixadas', async () => {
-      const { ctx, p } = await nova({ acceptDownloads: true }, '/pdf/#merge');
-      const arquivo = { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await p.evaluate(async () => { const d = await PDFLib.PDFDocument.create(); d.addPage([200, 200]); d.addPage([200, 200]); return [...await d.save()]; })) };
-      const abrir = async () => { await p.setInputFiles('#files', arquivo); await p.waitForFunction(() => document.querySelectorAll('#pages .page').length === 2); };
-      const paginas = () => p.locator('#pages .page').count();
-      const avisos = []; let aceitar = false;
-      p.on('dialog', d => { avisos.push(d.type()); return aceitar ? d.accept() : d.dismiss(); });
-      const ir = async texto => { await p.keyboard.press('Control+k'); await p.keyboard.type(texto); await p.keyboard.press('Enter'); await p.waitForTimeout(400); };
-      await abrir();
-      await ir('conversor'); assert.deepEqual(avisos, ['beforeunload'], 'sair da página pergunta'); assert.equal(new URL(p.url()).pathname, '/pdf/'); assert.equal(await paginas(), 2);
-      await p.click('.qb-nav a[href="/senhas/"]').catch(() => {}); await p.waitForTimeout(300); assert.equal(avisos.length, 2, 'o menu segue a mesma regra da busca'); assert.equal(await paginas(), 2);
-      await ir('girar pdf'); assert.equal(avisos[2], 'confirm', 'trocar de operação pergunta'); assert.equal(await paginas(), 2); assert.equal(await p.textContent('#workflowTitle'), 'Unir PDF');
-      aceitar = true; await ir('girar pdf'); assert.equal(await p.textContent('#workflowTitle'), 'Girar PDF'); assert.equal(await paginas(), 0);
-      await abrir(); const [baixado] = await Promise.all([p.waitForEvent('download'), p.click('#exportAll')]); assert.ok(baixado.suggestedFilename().endsWith('.pdf'));
-      avisos.length = 0; await p.waitForTimeout(200); await ir('conversor'); await p.waitForURL('**/unidades/'); assert.deepEqual(avisos, [], 'depois de baixar, não pergunta');
-      await ctx.close();
     });
     await passo('catálogo: "/" vai ao campo da página, que entende os mesmos sinônimos', async () => {
       const { ctx, p } = await nova({}, '/'); await p.keyboard.press('/');
