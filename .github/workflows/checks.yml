@@ -33,6 +33,8 @@ jobs:
         run: node tests/dias-uteis.test.mjs
       - name: Matriz de Eisenhower (modelo)
         run: node tests/eisenhower.test.mjs
+      - name: Regras do DESIGN.md
+        run: node tools/check-design.mjs
       - name: Conferência cruzada de feriados (joaopbini/feriados-brasil)
         run: |
           git clone --quiet https://github.com/joaopbini/feriados-brasil /tmp/feriados-ref

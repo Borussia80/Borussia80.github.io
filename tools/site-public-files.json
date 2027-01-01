@@ -7,15 +7,11 @@
     "assets/quebec/README.md",
     "assets/quebec/VERSION",
     "assets/quebec/bundle.css",
-    "assets/quebec/fonts/Inter-400.woff2",
-    "assets/quebec/fonts/Inter-500.woff2",
-    "assets/quebec/fonts/Inter-600.woff2",
     "assets/quebec/fonts/JetBrainsMono-400.woff2",
     "assets/quebec/fonts/JetBrainsMono-600.woff2",
-    "assets/quebec/fonts/LICENSE-Inter.txt",
     "assets/quebec/fonts/LICENSE-JetBrainsMono.txt",
-    "assets/quebec/fonts/LICENSE-TeXGyreAdventor.txt",
-    "assets/quebec/fonts/TeXGyreAdventor-700.woff2",
+    "assets/quebec/fonts/LICENSE-SchibstedGrotesk.txt",
+    "assets/quebec/fonts/SchibstedGrotesk-var.woff2",
     "assets/quebec/icons.svg",
     "assets/quebec/logos/apple-touch-icon.png",
     "assets/quebec/logos/favicon_16.png",
@@ -98,6 +94,7 @@
     "test-results"
   ],
   "excludedRootFiles": [
+    "DESIGN.md",
     ".gitignore",
     "CNAME"
   ]

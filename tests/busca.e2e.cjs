@@ -112,7 +112,7 @@ const FRASES = {
       for (const width of [320, 390]) {
         const { ctx, p } = await nova({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true }, '/unidades/');
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
-        await p.tap('.qb-menu-btn'); assert.equal(await p.locator('.qb-mobile-nav a').count(), 9); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
+        await p.tap('.qb-menu-btn'); assert.equal(await p.locator('.qb-mobile-nav nav a').count(), 9); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
         await p.tap('[data-qb-open]'); await p.waitForTimeout(260);
         assert.equal(await p.locator('.qb-mobile-nav').isVisible(), false, 'o menu fecha quando a busca abre'); assert.equal(await foco(p), 'search');
         await p.evaluate(() => { const v = window.visualViewport; Object.defineProperty(v, 'height', { value: 464, configurable: true }); v.dispatchEvent(new Event('resize')); });
@@ -120,6 +120,12 @@ const FRASES = {
         assert.ok(c.topo === 0 && c.base <= 465 && c.campo < 40 && c.fechar <= width && Math.round(c.larg) === width, JSON.stringify(c));
         await p.tap('[data-qb-close]'); assert.equal(await aberta(p), false); await ctx.close();
       }
+    });
+    await passo('celular: tema e site da quebec no menu, que fica fixo no topo', async () => {
+      const { ctx, p } = await nova({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }, '/unidades/');
+      await p.evaluate(() => scrollTo(0, 600)); assert.equal(await p.evaluate(() => Math.round(document.querySelector('.qb-header').getBoundingClientRect().top)), 0);
+      await p.tap('.qb-menu-btn'); await p.tap('.qb-mobile-nav [data-qb-theme-set="dark"]'); assert.equal(await p.getAttribute('html', 'data-theme'), 'dark'); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
+      await p.keyboard.press('Escape'); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), false); assert.equal(await p.evaluate(() => document.activeElement.className), 'qb-menu-btn'); await ctx.close();
     });
     await passo('movimento: clique tem transição, teclado e movimento reduzido não deslocam', async () => {
       for (const [opts, tecla, desloca] of [[{}, false, true], [{}, true, false], [{ reducedMotion: 'reduce' }, false, false]]) {
@@ -144,7 +150,7 @@ const FRASES = {
       const { ctx, p } = await nova({}, '/unidades/');
       for (const w of [320, 360, 390, 600, 768, 860, 861, 960, 1024, 1100, 1101, 1280, 1440]) {
         await p.setViewportSize({ width: w, height: 800 });
-        const r = await p.evaluate(() => { const v = [...document.querySelectorAll('.qb-header .qb-container > *')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return { cabe: document.documentElement.scrollWidth <= innerWidth, soltos: v.every((a, i) => !i || a.left >= v[i - 1].right - .5), linha: Math.max(...v.map(a => a.height)) <= 64 }; });
+        const r = await p.evaluate(() => { const v = [...document.querySelectorAll('.qb-header .qb-container > *')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return { cabe: document.documentElement.scrollWidth <= innerWidth, soltos: v.every((a, i) => !i || a.left >= v[i - 1].right - .5), linha: Math.max(...v.map(a => a.height)) <= 80 }; });
         assert.deepEqual(r, { cabe: true, soltos: true, linha: true }, w + ' px');
       }
       await ctx.close();

@@ -14,10 +14,10 @@ let current = '', seq = 0, timer;
 
 // O tema do diagrama segue o tema da página; as cores saem dos tokens.
 function init() {
-  const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+  const css = n => getComputedStyle(document.querySelector('main')).getPropertyValue(n).trim();
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: css('--font-sans'),
     themeVariables: { primaryColor: css('--surface'), primaryBorderColor: css('--accent'), primaryTextColor: css('--text'), lineColor: css('--text-muted'),
-      secondaryColor: css('--accent-tint'), tertiaryColor: css('--surface-sunken'), background: css('--surface-sunken'), fontSize: '15px' } });
+      secondaryColor: css('--accent-tint'), tertiaryColor: css('--surface-sunken'), background: css('--surface'), edgeLabelBackground: css('--surface'), fontSize: '15px' } });
 }
 
 async function render() {

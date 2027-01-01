@@ -16,9 +16,10 @@ const part = name => readFileSync(join(root, '_partials', name), 'utf8').trimEnd
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 function fill(tpl, vars) { return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in vars)) throw Error(`variável sem valor: ${k}`); return vars[k]; }); }
-// Itens com "menu": "celular" ficam fora do menu do computador, que não cabe mais que sete entre 861 e 1100 px.
+// Itens com "menu": "celular" ficam fora do menu do computador, que não cabe mais que sete entre 1100 e 1280 px.
 // Aparecem no menu do celular, no rodapé, no catálogo e na busca.
-function nav(active, celular = false) { return site.nav.filter(n => celular || n.menu !== 'celular').map(n => `<a href="${n.href}"${n.id === active ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join(''); }
+const menu = active => site.nav.map(n => `<a href="${n.href}"${n.id === active ? ' aria-current="page"' : ''}>${esc(n.footer ?? n.label)}</a>`).join('');
+function nav(active) { return site.nav.filter(n => n.menu !== 'celular').map(n => `<a href="${n.href}"${n.id === active ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join(''); }
 const tools = site.nav.filter(n => n.footer).map(n => `<li><a href="${n.href}">${esc(n.footer)}</a></li>`).join('');
 const apps = site.apps.map(a => a.href ? `<li><a href="${a.href}" rel="noopener noreferrer">${esc(a.label)}</a></li>` : `<li><span class="qb-soon">${esc(a.label)}</span></li>`).join('');
 
@@ -32,7 +33,7 @@ const blocks = {
   header: attrs => {
     const active = /active="([^"]*)"/.exec(attrs)?.[1] ?? '';
     if (active && !site.nav.some(n => n.id === active)) throw Error(`active="${active}" não existe em site.json`);
-    return fill(part('header.html'), { v: site.version, nav: nav(active), navCelular: nav(active, true), busca: itens });
+    return fill(part('header.html'), { v: site.version, nav: nav(active), menu: menu(active), busca: itens });
   },
   footer: () => fill(part('footer.html'), { v: site.version, tagline: esc(site.tagline), tools, apps })
 };
