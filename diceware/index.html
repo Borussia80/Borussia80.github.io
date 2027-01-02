@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/quebec/bundle.css?v=3.4.0">
 <script src="/assets/quebec/quebec.js?v=3.4.0" defer></script>
 <!-- /qb:head -->
-<link rel="stylesheet" href="./style.css?v=5">
+<link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body class="qb">
 <!-- qb:header active="diceware" -->
@@ -153,27 +153,27 @@
 <summary>Como funciona</summary>
 <div class="info-list">
 <section class="info">
-<h3>Por que é seguro</h3>
+<h2>Por que é seguro</h2>
 <p>Cada palavra é sorteada com o gerador aleatório criptográfico do navegador (<code>crypto.getRandomValues()</code>), com todas as palavras igualmente prováveis. A senha é gerada no seu aparelho e não é enviada a nenhum servidor. O que torna a senha forte é o número de palavras: com a lista completa, 6 palavras já passam de 77 bits; o padrão de 7 dá cerca de 90 bits.</p>
 </section>
 <section class="info">
-<h3>Teste de saúde da fonte aleatória</h3>
+<h2>Teste de saúde da fonte aleatória</h2>
 <p>Antes de virar palavra, cada bloco de 2304 bits vindo de <code>crypto.getRandomValues()</code> passa pelo teste do polígono, proposto por David Johnston (<a href="https://doi.org/10.1007/978-3-031-80408-3_8" rel="noopener noreferrer">SPACE 2024</a>). O teste conta quantos bits são 1 e quantos pares de bits são 11 e, com um modelo de Markov de dois estados, estima a min-entropia por bit. O bloco só é usado se a estimativa for de pelo menos 0,5 bit por bit; se não for, é descartado. Dados aleatórios de boa qualidade ficam perto de 1 e não são reprovados na prática. O teste pega falhas grosseiras, como uma fonte travada ou enviesada, mas não prova que a senha é imprevisível: a saída de um gerador criptográfico passa nele mesmo que a semente esteja comprometida. A animação dos dados usa sorteios à parte e não consome esses bits.</p>
 </section>
 <section class="info">
-<h3>Como os dados funcionam</h3>
+<h2>Como os dados funcionam</h2>
 <p>Cada palavra corresponde a uma combinação de dados: <strong id="diceInfo">5</strong> dados por palavra com a lista selecionada. As faces são lidas como um número na base 6, que aponta a palavra na lista. As listas embutidas têm exatamente 6⁵ = 7.776 ou 6⁴ = 1.296 palavras, então toda rolagem vale. Numa lista personalizada de outro tamanho, as rolagens que caem fora da lista são refeitas (<strong id="rejectInfo">0%</strong> nesta lista), o que mantém o sorteio justo.</p>
 </section>
 <section class="info">
-<h3>Cuidado com a tela</h3>
+<h2>Cuidado com a tela</h2>
 <p>Quem vir os dados e conhecer a lista consegue reconstruir a senha. Evite gerar senhas com a tela compartilhada, gravada ou à vista de outras pessoas, ou ligue o modo discreto em Opções.</p>
 </section>
 <section class="info">
-<h3>Sobre as listas</h3>
+<h2>Sobre as listas</h2>
 <p>A lista <strong>completa</strong> (7.776 palavras) e a <strong>curta</strong> (1.296 palavras, 4–7 letras) foram geradas por um processo reproduzível: só palavras sem acento, nenhum par que difira por uma única letra, nenhuma palavra que seja o começo de outra e remoção de termos ofensivos. São <strong>auditadas (estrutural) + curadoria semântica por proxy automático</strong>: a revisão de conteúdo foi feita por modelos de IA, não por falante nativo. A lista curta tem critérios próprios e não é parte da completa. Detalhes em <code>AUDITORIA-LISTAS.md</code>.</p>
 </section>
 <section class="info">
-<h3>Números da lista selecionada</h3>
+<h2>Números da lista selecionada</h2>
 <p>Lista com <strong id="listSizeInfo">N</strong> palavras, ou <strong id="bitsPerWordInfo">N</strong> bits por palavra. Para chegar a ~77 bits, use pelo menos <strong id="recommendedWords">N</strong> palavras. A última senha gerada tem <strong id="entropy">0</strong> bits. Maiúscula, número e símbolo exigidos por sites não contam como ganho de força.</p>
 </section>
 </div>

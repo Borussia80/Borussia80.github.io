@@ -197,7 +197,7 @@ async function iniciar() {
 
   const mapa = carregarMapa();
   try {
-    const r = await fetch('./feriados-br.json?v=2');
+    const r = await fetch('./feriados-br.json?v=3');
     if (!r.ok) throw new Error(r.status);
     dados = await r.json();
   } catch {

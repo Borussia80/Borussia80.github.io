@@ -37,7 +37,7 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     await page.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
     const cache = await page.evaluate(async () => {
       const names = await caches.keys();
-      const name = names.find(n => n.startsWith('diceware-pwa-v26'));
+      const name = names.find(n => n.startsWith('diceware-pwa-v27'));
       if (!name) return {name, paths:[]};
       const c = await caches.open(name);
       const home = await c.match('/diceware/');
@@ -58,6 +58,9 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     await reopened.goto(base + '/diceware/');
     await reopened.locator('#genBtn').click();
     await reopened.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
+    const semDesenho = await reopened.evaluate(() => [...document.querySelectorAll('header svg use, main svg use')]
+      .filter(u => u.closest('svg').getBoundingClientRect().width > 0 && !u.getBoundingClientRect().width).map(u => u.getAttribute('href')));
+    assert.deepEqual(semDesenho, [], 'Ícones devem aparecer offline (cache longo em _headers)');
     await reopened.goto(base + '/diceware/index.html');
     await reopened.locator('#genBtn').click();
     await reopened.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);

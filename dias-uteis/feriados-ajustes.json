@@ -1,5 +1,5 @@
 {
-  "descricao": "Correções sobre o date-holidays, revisadas em 25/11/2026 a partir da conferência cruzada (tests/relatorio-feriados.md) e em 01/01/2027, na homologação, com a lei de cada feriado estadual. Cada item tem fonte. acao: remover (por mmdd, ou por nome em todos os anos) | adicionar; uf: sigla ou null (nacional); desde/ate: anos inclusivos.",
+  "descricao": "Correções sobre o date-holidays, revisadas em 25/11/2026 a partir da conferência cruzada (tests/relatorio-feriados.md) e em 01/01/2027, na homologação, com a lei de cada feriado estadual. Cada item tem fonte. acao: remover (por mmdd, ou por nome em todos os anos) | adicionar; uf: sigla ou null (nacional); desde/ate: anos inclusivos. conferidos: datas que parecem feriado estadual e não são, com a natureza e a fonte; não entram na conta.",
   "itens": [
     { "uf": "PE", "acao": "remover", "nome": "Revolução Pernambucana de 1817", "fonte": "date-holidays usa o 1º domingo de março; a lei fixa 6 de março" },
     { "uf": "PE", "acao": "adicionar", "mmdd": "03-06", "nome": "Data Magna de Pernambuco", "desde": 2018, "fonte": "Lei estadual PE 16.059/2017 (legis.alepe.pe.gov.br, id 28224)" },
@@ -7,16 +7,24 @@
     { "uf": "AC", "acao": "adicionar", "mmdd": "01-20", "nome": "Dia do Católico", "desde": 2017, "fonte": "Lei estadual AC 3.137/2016; Decreto AC 11.808/2025 (calendário 2026)" },
     { "uf": "AC", "acao": "adicionar", "mmdd": "01-23", "nome": "Dia do Evangélico", "fonte": "Lei estadual AC 1.538/2004; Decreto AC 11.808/2025 (calendário 2026)" },
     { "uf": "AL", "acao": "adicionar", "mmdd": "11-30", "nome": "Dia Estadual do Evangélico", "desde": 2018, "fonte": "Decretos AL de calendário (ex.: Decreto 95.021/2023, inciso XIX)" },
-    { "uf": "AM", "acao": "adicionar", "mmdd": "12-08", "nome": "Nossa Senhora da Conceição", "fonte": "Feriado estadual do Amazonas (padroeira do estado); confirmado por joaopbini/feriados-brasil e feriados-dev-oss" },
-    { "uf": "MA", "acao": "adicionar", "mmdd": "12-08", "nome": "Nossa Senhora da Conceição", "fonte": "Feriado estadual do Maranhão (imprensa: Folha de Pernambuco, 'Por que 8 de dezembro é feriado em parte do Brasil?')" },
     { "uf": "AP", "acao": "adicionar", "mmdd": "05-15", "nome": "Dia de Cabralzinho", "fonte": "Feriado estadual do Amapá (Portaria SJAP/TRF1; joaopbini/feriados-brasil)" },
     { "uf": "AP", "acao": "adicionar", "mmdd": "07-25", "nome": "Dia de São Tiago", "fonte": "Feriado estadual do Amapá (joaopbini/feriados-brasil e feriados-dev-oss)" },
     { "uf": "AC", "acao": "adicionar", "mmdd": "11-17", "nome": "Tratado de Petrópolis", "fonte": "Lei estadual AC 57/1965; Decreto AC 11.809/2025 (calendário 2026, com a comemoração adiada para 19/11)" },
-    { "uf": "MA", "acao": "adicionar", "mmdd": "03-08", "nome": "Dia Internacional da Mulher", "desde": 2027, "fonte": "Lei estadual MA originada do PL 126/2022, publicada no Diário Oficial em 19/03/2026 (Imirante, 24/03/2026); número da lei a confirmar" },
+    { "uf": "MA", "acao": "adicionar", "mmdd": "03-08", "nome": "Dia Internacional da Mulher", "desde": 2027, "fonte": "Lei estadual MA 12.800, de 19/03/2026, Diário Oficial do Estado da mesma data; TRT-16, Portaria GPRE 762/2026 (calendário 2027). Questionada na ADI 0809715-72.2026.8.10.0000 (TJMA), sem suspensão até 01/01/2027" },
     { "uf": "PB", "acao": "remover", "mmdd": "07-26", "fonte": "Lei estadual PB 10.601/2015 revogou o art. 2º da Lei 3.489/1967 e extinguiu o feriado (legisweb 273251; MPPB)" },
     { "uf": "PR", "acao": "remover", "mmdd": "12-19", "fonte": "Lei estadual PR 18.384/2014: a data não constitui feriado civil (legisweb 278845)" },
     { "uf": "RO", "acao": "remover", "mmdd": "06-18", "desde": 2020, "fonte": "STF, ADI 3.940, 19/03/2020: Lei RO 1.026/2001 inconstitucional (TRE-RO)" },
     { "uf": "TO", "acao": "remover", "mmdd": "03-18", "fonte": "Lei estadual TO 2.013/2009 retirou o feriado da Lei 960/1998" },
     { "uf": "TO", "acao": "adicionar", "mmdd": "08-15", "nome": "Senhor do Bonfim", "desde": 2025, "fonte": "Lei estadual TO 4.509/2024" }
+  ],
+  "conferidos": [
+    {"uf": "AM", "mmdd": "12-08", "nome": "Nossa Senhora da Conceição", "natureza": "municipal", "fonte": "Lei municipal de Manaus 496/1999; o decreto estadual de 02/02/2016 trata a data como ponto facultativo no Estado e feriado em Manaus; TJAM, calendário 2021"},
+    {"uf": "MA", "mmdd": "12-08", "nome": "Nossa Senhora da Conceição", "natureza": "municipal", "fonte": "Decreto MA 43.013/2026: vale nos municípios que a instituíram por lei; em São Luís, Lei municipal 3.432/1996"},
+    {"uf": "CE", "mmdd": "03-19", "nome": "São José", "natureza": "facultativo", "fonte": "Decreto CE 37.223/2026; TJCE, Portaria 2.924/2025"},
+    {"uf": "PR", "mmdd": "12-19", "nome": "Emancipação política do Paraná", "natureza": "facultativo", "fonte": "Lei PR 18.384/2014: não constitui feriado civil"},
+    {"uf": "PB", "mmdd": "07-26", "nome": "Memória de João Pessoa", "natureza": "extinto", "fonte": "Lei PB 10.601/2015"},
+    {"uf": "RO", "mmdd": "06-18", "nome": "Dia do Evangélico", "natureza": "extinto", "fonte": "STF, ADI 3.940, 19/03/2020"},
+    {"uf": "TO", "mmdd": "03-18", "nome": "Dia da Autonomia", "natureza": "extinto", "fonte": "Lei TO 2.013/2009"},
+    {"uf": "RN", "mmdd": "08-07", "nome": "Dia do Rio Grande do Norte", "natureza": "comemorativo", "fonte": "Lei RN 7.831/2000: não cria feriado"}
   ]
 }

@@ -58,6 +58,15 @@ assert.equal(M.feriadoEm('2027-06-18', uf('RO')), null, 'STF, ADI 3.940');
 assert.equal(M.feriadoEm('2027-03-18', uf('TO')), null, 'Lei TO 2.013/2009');
 assert.equal(nome(uf('TO'), '2028-08-15'), 'Senhor do Bonfim', 'Lei TO 4.509/2024');
 assert.equal(M.somarDiasUteis('2027-07-23', 1, uf('PB')), '2027-07-26');
+assert.equal(M.somarDiasUteis('2027-12-07', 1, uf('AM')), '2027-12-08', '8/12 é municipal em Manaus (Lei 496/1999)');
+assert.equal(M.somarDiasUteis('2027-12-07', 1, uf('MA')), '2027-12-08', '8/12 é municipal no MA (Decreto MA 43.013/2026)');
+// Data conferida que é municipal, facultativa ou extinta não pode voltar como feriado estadual.
+const ajustes = JSON.parse(readFileSync(new URL('../dias-uteis/feriados-ajustes.json', import.meta.url), 'utf8'));
+assert.ok(ajustes.conferidos.length >= 8);
+for (const c of ajustes.conferidos) {
+  assert.ok(['municipal', 'facultativo', 'extinto', 'comemorativo'].includes(c.natureza) && c.fonte, `${c.uf} ${c.mmdd}`);
+  assert.equal(M.feriadoEm(`2027-${c.mmdd}`, uf(c.uf)), null, `${c.uf} ${c.mmdd} não é feriado estadual`);
+}
 assert.equal(M.somarDiasUteis('2027-03-05', 1, uf('MA')), '2027-03-09');
 
 // ---- Motor: casos do plano ----
