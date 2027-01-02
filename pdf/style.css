@@ -1,15 +1,7 @@
-/* Ferramentas PDF — só o que é próprio desta ferramenta. Casca, botões, chips, cards, campos e área de arquivos vêm de bundle.css (quebec 1.2.0).
-   Realce violeta via data-qb-accent no <main>: pinta ícones e o destaque do título; botões, links e foco seguem o padrão do sistema. */
-
-/* Hero */
-.hero { max-width: 760px; margin: 0 auto; padding: var(--space-8) 0 var(--space-16); text-align: center; }
-.hero h1 { margin: 0 0 var(--space-5); font: 700 clamp(40px, 5vw, 64px)/1.08 var(--font-display); letter-spacing: -0.02em; }
-.hero .qb-lead { margin: 0 auto var(--space-6); max-width: 620px; color: var(--text-muted); }
-.hero .privacy { justify-content: center; margin: var(--space-6) auto 0; font-size: 14px; line-height: 20px; }
-.hero .privacy .qb-i { width: 18px; height: 18px; color: var(--accent); }
+/* Ferramentas PDF — só o que é próprio desta ferramenta. Casca, botões, chips, cards, campos e área de arquivos vêm de bundle.css (quebec 1.2.0). */
 
 /* Catálogo interno */
-.catalog { padding: 0 0 var(--space-20); scroll-margin-top: var(--space-6); }
+.catalog { padding: 0; margin-bottom: var(--space-16); background: var(--surface); border-radius: var(--radius-lg); scroll-margin-top: var(--space-6); }
 .catalog-head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); margin-bottom: var(--space-5); }
 .catalog-head h2 { margin: 0; }
 .catalog .qb-chips { margin-bottom: var(--space-6); }
@@ -37,12 +29,12 @@
 .preview { position: relative; width: 100%; height: 185px; padding: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 0;
   border-radius: var(--radius-sm); background: #FFFFFF; color: var(--navy-800); cursor: pointer; } /* papel: branco nos dois temas */
 .preview canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
-.preview .placeholder { font-size: 13px; text-align: center; }
-.page-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-1); margin: var(--space-2) 0; font-size: 13px; color: var(--text-muted); }
+.preview .placeholder { font-size: var(--size-note); text-align: center; }
+.page-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-1); margin: var(--space-2) 0; font-size: var(--size-note); color: var(--text-muted); }
 .page-top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .page input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--primary); cursor: pointer; }
 .page-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
-.page-actions button { min-width: 0; min-height: 44px; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); font-size: 16px; cursor: pointer; }
+.page-actions button { min-width: 0; min-height: 44px; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); font-size: var(--size-body); cursor: pointer; }
 .page-actions button:hover:not(:disabled) { background: var(--surface-tint); }
 .page-actions button:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -58,7 +50,7 @@
 
 /* Consulta ao documento */
 .conversation { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.message { max-width: 88%; font-size: 14px; padding: var(--space-3); border-radius: var(--radius-md); white-space: pre-wrap; overflow-wrap: anywhere; }
+.message { max-width: 88%; font-size: var(--size-note); padding: var(--space-3); border-radius: var(--radius-md); white-space: pre-wrap; overflow-wrap: anywhere; }
 .message.assistant { background: var(--surface-tint); align-self: flex-start; }
 .message.user { background: var(--primary); color: var(--on-primary); align-self: flex-end; }
 .message .source { display: block; margin-top: var(--space-2); font-weight: 600; }
@@ -69,7 +61,6 @@
 
 @media (max-width: 860px) { .toolbar, .work-heading { flex-direction: column; } }
 @media (max-width: 600px) {
-  .hero { padding: 0 0 var(--space-12); }
   .catalog-head > .qb-help { display: none; }
   .catalog .qb-card { min-height: 0; }
   .workspace .qb-drop, .split-box { margin: var(--space-4); }

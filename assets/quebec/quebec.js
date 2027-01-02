@@ -1,4 +1,4 @@
-/* quebec — comportamento mínimo dos componentes (v1.3). Sem dependências. Carregar com defer, depois de bundle.css.
+/* quebec — comportamento mínimo dos componentes (v3.0). Sem dependências. Carregar com defer, depois de bundle.css.
    v1.2: ano do rodapé ([data-qb-year]) e a API window.QB (status, drop, copy) para as páginas de ferramenta.
    v1.3: janela de busca de ferramentas e tarefas ([data-qb-open], [data-qb-launch]). */
 (function () {
@@ -8,14 +8,16 @@
   function savedTheme() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function applyTheme() {
     var s = savedTheme();
-    root.setAttribute('data-theme', s === 'light' || s === 'dark' ? s : (mq.matches ? 'dark' : 'light'));
+    var now = s === 'light' || s === 'dark' ? s : (mq.matches ? 'dark' : 'light');
+    root.setAttribute('data-theme', now);
+    document.querySelectorAll('[data-qb-theme-toggle]').forEach(function (b) { b.setAttribute('aria-label', now === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'); });
     var cur = s === 'light' || s === 'dark' ? s : 'system';
     document.querySelectorAll('[data-qb-theme-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-qb-theme-set') === cur)); });
   }
   mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme);
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-qb-theme-set]'); if (!b) return;
-    var v = b.getAttribute('data-qb-theme-set');
+    var b = e.target.closest('[data-qb-theme-set], [data-qb-theme-toggle]'); if (!b) return;
+    var v = b.getAttribute('data-qb-theme-set') || (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     try { v === 'system' ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, v); } catch (err) {}
     applyTheme();
   });
@@ -31,7 +33,8 @@
     if (btn) { setMenu(btn, btn.getAttribute('aria-expanded') !== 'true'); return; }
     document.querySelectorAll('.qb-menu-btn[aria-expanded="true"]').forEach(function (b) {
       var p = document.getElementById(b.getAttribute('aria-controls'));
-      if (p && !p.contains(e.target)) setMenu(b, false);
+      /* Fecha ao tocar fora ou ao escolher um item; trocar o tema mantém o menu aberto. */
+      if (p && (!p.contains(e.target) || e.target.closest('a'))) setMenu(b, false);
     });
   });
   document.addEventListener('keydown', function (e) {
