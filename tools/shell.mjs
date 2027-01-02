@@ -3,6 +3,7 @@
 // Marcadores nas páginas:
 //   <!-- qb:head --> … <!-- /qb:head -->
 //   <!-- qb:header active="pdf" --> … <!-- /qb:header -->
+//   <!-- qb:catalogo --> … <!-- /qb:catalogo -->   (opcional) ferramentas e tarefas de _partials/busca.json
 //   <!-- qb:footer --> … <!-- /qb:footer -->
 // Uso: node tools/shell.mjs           → reescreve as páginas
 //      node tools/shell.mjs --check   → só confere; sai com erro se alguma página estiver fora de sincronia
@@ -28,7 +29,15 @@ const busca = JSON.parse(readFileSync(join(root, '_partials/busca.json'), 'utf8'
 const item = (b, tarefa) => `<li${tarefa ? ' hidden' : ''}><a href="${b.href}" ${tarefa ? 'data-qb-task' : 'data-qb-tool'} data-search="${esc(b.termos)}"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=${site.version}#${b.icone}"/></svg><b>${esc(b.nome)}</b><small>${esc(b.descricao)}</small></a></li>`;
 const itens = [...busca.ferramentas.map(b => item(b, false)), ...busca.tarefas.map(b => item(b, true))].join('\n');
 
+// Catálogo: cada ferramenta com as tarefas que abrem direto.
+const pasta = href => href.split('#')[0];
+const catalogo = busca.ferramentas.map(f => {
+  const ts = busca.tarefas.filter(t => pasta(t.href) === f.href);
+  return `<li data-qb-item data-category="${f.categoria}" data-search="${esc(f.termos)}"><a class="cat-nome" href="${f.href}"><b>${esc(f.nome)}</b><span>${esc(f.descricao)}</span></a>${ts.length ? `<div class="cat-tarefas">${ts.map(t => `<a href="${t.href}" data-search="${esc(t.termos)}">${esc(t.nome)}</a>`).join('')}</div>` : ''}</li>`;
+}).join('\n');
+
 const blocks = {
+  catalogo: () => catalogo,
   head: () => fill(part('head.html'), { v: site.version }),
   header: attrs => {
     const active = /active="([^"]*)"/.exec(attrs)?.[1] ?? '';
@@ -52,7 +61,7 @@ for (const file of pages(root)) {
   let after = before;
   for (const [name, render] of Object.entries(blocks)) {
     const re = new RegExp(`(<!-- qb:${name}((?: [^>]*?)?) -->)[\\s\\S]*?(<!-- /qb:${name} -->)`, 'g');
-    if (!re.test(before)) { console.error(`sem marcador qb:${name}: ${relative(root, file)}`); missing++; continue; }
+    if (!re.test(before)) { if (name === 'catalogo') continue; console.error(`sem marcador qb:${name}: ${relative(root, file)}`); missing++; continue; }
     after = after.replace(re, (_, open, attrs, close) => `${open}\n${render(attrs)}\n${close}`);
   }
   if (after !== before) {

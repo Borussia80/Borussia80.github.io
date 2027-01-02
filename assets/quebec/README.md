@@ -1,6 +1,6 @@
 # assets/quebec
 
-Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.0.0** do site, direção B.1, ainda não publicada no design system (veja `VERSION`).
+Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.1.0** do site, direção B.1, ainda não publicada no design system (veja `VERSION`).
 
 | Arquivo | Origem no design system | Observação |
 | --- | --- | --- |
@@ -48,3 +48,8 @@ Cabeçalho, rodapé e `<head>` das páginas vêm de `_partials/` via `node tools
 
 - Base visual B.1, aprovada por Roberto em 01/01/2027: tokens, Schibsted Grotesk, cabeçalho, menu do celular, rodapé e componentes. Regras em `DESIGN.md`, conferidas por `tools/check-design.mjs`.
 - O nome e o símbolo continuam separados, como no guia de marca de 22/11/2026. O símbolo volta ao rodapé.
+
+## 3.1.0 (01/01/2027)
+
+- Catálogo: lista com as tarefas que abrem direto, gerada de `_partials/busca.json` no bloco `qb:catalogo`.
+- `.qb-simbolo` alinha o símbolo ao texto da abertura.

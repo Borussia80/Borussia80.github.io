@@ -100,12 +100,14 @@ const FRASES = {
     await passo('catálogo: "/" vai ao campo da página, que entende os mesmos sinônimos', async () => {
       const { ctx, p } = await nova({}, '/'); await p.keyboard.press('/');
       assert.equal(await aberta(p), false); assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-qb-search')), true);
-      const visiveis = async t => { await p.fill('[data-qb-search]', t); return p.$$eval('[data-qb-item]', as => as.filter(a => !a.hidden).map(a => a.getAttribute('href'))); };
+      const visiveis = async t => { await p.fill('[data-qb-search]', t); return p.$$eval('[data-qb-item]', as => as.filter(a => !a.hidden).map(a => a.querySelector('a').getAttribute('href'))); };
       assert.deepEqual(await visiveis(''), ['/pdf/', '/diceware/', '/senhas/', '/unidades/', '/diagramas/', '/3d/', '/dias-uteis/', '/eisenhower/']);
       assert.deepEqual(await visiveis('juntar dois pdfs'), ['/pdf/']); assert.deepEqual(await visiveis('password'), ['/senhas/']);
       assert.deepEqual(await visiveis('ordenar tamanho'), ['/pdf/']); assert.ok((await visiveis('idade')).includes('/unidades/'), 'trecho no meio da palavra continua valendo');
       assert.deepEqual(await visiveis('bolo de cenoura'), []); assert.equal(await p.locator('[data-qb-empty]').isVisible(), true);
       await p.click('[data-qb-clear]'); await p.click('[data-qb-filter="seguranca"]'); assert.equal(await p.locator('[data-qb-item]:not([hidden])').count(), 2);
+      await p.click('[data-qb-filter="todas"]'); await p.fill('[data-qb-search]', 'virar página'); assert.equal(await p.locator('.cat-tarefas .is-hit').textContent(), 'Girar PDF', 'a tarefa certa fica marcada');
+      await p.focus('[data-qb-search]'); await p.keyboard.press('Enter'); await p.waitForURL('**/pdf/#rotate'); await p.goto(base + '/');
       await p.keyboard.press('Control+k'); assert.equal(await aberta(p), true); await ctx.close();
     });
     await passo('celular: janela no topo, campo sempre visível, menu preservado', async () => {

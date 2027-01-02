@@ -12,7 +12,7 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     const page = await context.newPage();
     const resp = await page.goto(base + '/');
     assert.equal(resp.status(), 200);
-    const routes = await page.locator('a[data-qb-item]').evaluateAll(cards => cards.map(c => new URL(c.href).pathname));
+    const routes = await page.locator('[data-qb-item] > .cat-nome').evaluateAll(cards => cards.map(c => new URL(c.href).pathname));
     assert.ok(routes.length > 0);
     for (const route of routes) {
       assert.equal((await page.goto(base + route)).status(), 200);

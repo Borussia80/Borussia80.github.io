@@ -438,6 +438,12 @@ table, .qb-kv { font-variant-numeric: tabular-nums; }
 }
 @media (max-width: 350px) { .qb-brand { gap: var(--space-2); } .qb-brand img { height: 30px; } .qb-brand .qb-sub { font-size: var(--size-body); } }
 
+/* Símbolo na abertura: o quadrado vai do topo da maiúscula da primeira linha até a base da última linha do texto ao lado.
+   A página informa --corpo (tamanho da letra), --entre (entrelinha) e --linhas. 0.703 é a altura da maiúscula da Schibsted Grotesk.
+   O arquivo tem 5/128 de margem em volta do quadrado; as margens negativas a descontam, para a borda visível fechar com a coluna. */
+.qb-simbolo { --q: calc(var(--corpo) * ((var(--linhas, 2) - 1) * var(--entre) + 0.703)); display: block; align-self: start; width: calc(var(--q) * 1.0847); aspect-ratio: 1; margin: calc(var(--corpo) * (var(--entre) / 2 - 0.3437) - var(--q) * 0.0424) calc(var(--q) * -0.0424) 0 0; }
+.qb-simbolo img { display: block; width: 100%; height: 100%; }
+
 /* Resultado: o maior texto da página, em azul. */
 .qb-output { min-height: 0; padding: 0; border: 0; background: none; font: 600 var(--size-result)/1.02 var(--font-display); letter-spacing: -0.04em; color: var(--primary); }
 
