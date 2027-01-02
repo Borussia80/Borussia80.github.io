@@ -1,6 +1,6 @@
 # assets/quebec
 
-Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **1.3.0** (veja `VERSION`).
+Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **1.3.1** (veja `VERSION`).
 
 | Arquivo | Origem no design system | Observação |
 | --- | --- | --- |
@@ -39,3 +39,7 @@ Cabeçalho, rodapé e `<head>` das páginas vêm de `_partials/` via `node tools
 - **Catálogo:** o campo da página entende os mesmos sinônimos. O que ele já achava continua sendo achado.
 - Sem mudança de cor, letra ou logotipo.
 - Escrito aqui: replique `quebec.js` e o bloco "v1.3" do `bundle.css` no design system antes de gerar a próxima versão.
+
+## 1.3.1 (01/01/2027)
+
+- Dias Úteis e Matriz de Eisenhower entram no catálogo, na busca, no rodapé e no menu do celular. `"menu": "celular"` em `site.json` deixa um item fora do menu do computador.

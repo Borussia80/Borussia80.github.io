@@ -47,6 +47,22 @@
       "nome": "Visualizador 3D",
       "descricao": "STL, OBJ, PLY e GLB, com dimensões",
       "termos": "3d cad stl obj ply glb modelo peca solido malha impressao dimensoes medir medida abrir ver engenharia"
+    },
+    {
+      "href": "/dias-uteis/",
+      "icone": "check",
+      "categoria": "controle",
+      "nome": "Dias úteis e feriados",
+      "descricao": "Prazos e feriados de cada estado",
+      "termos": "dias dia util uteis feriado feriados prazo prazos calendario data datas vencimento nacional estadual estado mapa ponte folga"
+    },
+    {
+      "href": "/eisenhower/",
+      "icone": "grid",
+      "categoria": "produtividade",
+      "nome": "Matriz de Eisenhower",
+      "descricao": "Tarefas por urgência e importância",
+      "termos": "matriz eisenhower tarefa tarefas afazeres pendencias prioridade prioridades urgente importante produtividade organizar quadrantes lista"
     }
   ],
   "tarefas": [
@@ -210,6 +226,27 @@
       "nome": "Litros em galões",
       "descricao": "Conversor de unidades",
       "termos": "litro l galao galoes gal converter"
+    },
+    {
+      "href": "/dias-uteis/#t-somar",
+      "icone": "check",
+      "nome": "Somar dias úteis",
+      "descricao": "Data inicial mais um número de dias úteis",
+      "termos": "somar adicionar calcular prazo vencimento data dias uteis"
+    },
+    {
+      "href": "/dias-uteis/#t-contar",
+      "icone": "check",
+      "nome": "Contar dias úteis",
+      "descricao": "Quantos dias úteis há entre duas datas",
+      "termos": "contar quantos quantidade entre datas intervalo dias uteis"
+    },
+    {
+      "href": "/dias-uteis/#t-feriados",
+      "icone": "check",
+      "nome": "Ver feriados do ano",
+      "descricao": "Lista nacional e por estado, com CSV e calendário",
+      "termos": "ver lista feriado feriados ano calendario csv ics exportar baixar nacional estadual carnaval"
     }
   ]
 }

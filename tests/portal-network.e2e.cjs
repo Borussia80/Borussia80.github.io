@@ -14,7 +14,7 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     assert.equal(resp.status(), 200);
     const routes = await page.locator('a[data-qb-item]').evaluateAll(cards => cards.map(c => new URL(c.href).pathname));
     assert.ok(routes.length > 0);
-    for (const route of [...routes, '/dias-uteis/', '/eisenhower/']) {
+    for (const route of routes) {
       assert.equal((await page.goto(base + route)).status(), 200);
       await page.locator('main h1').waitFor();
       if (route === '/diagramas/') {
