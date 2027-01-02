@@ -148,6 +148,21 @@ function lerCSV(texto, sep) {
     await ctx.close();
 
     // 7. Responsivo: sem rolagem horizontal; DF e SE alcançáveis no celular; capturas
+    // A sigla do estado escolhido tem contorno próprio, porque em DF, ES e AL ela sai do desenho (axe não mede texto em SVG)
+    for (const tema of ['light', 'dark']) {
+      const c = await browser.newContext({ colorScheme: tema });
+      const p = await c.newPage();
+      await p.goto(base + '/dias-uteis/?uf=MA'); await p.waitForSelector('.mapa-br .uf[data-uf="MA"][aria-pressed="true"]'); await p.waitForTimeout(400);
+      const razao = await p.evaluate(() => {
+        const uf = document.querySelector('.mapa-br .uf[data-uf="MA"]');
+        const lum = (el, cor = 'fill') => { const v = getComputedStyle(el)[cor].match(/[\d.]+/g).slice(0, 3).map(x => x / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        const [a, b] = [lum(uf.querySelector('.uf-sigla'), 'stroke'), lum(uf.querySelector('.uf-sigla'))].sort((x, y) => y - x);
+        return (a + .05) / (b + .05);
+      });
+      assert.ok(razao >= 4.5, `sigla do estado escolhido com contraste ${razao.toFixed(2)} (${tema})`);
+      await c.close();
+    }
+
     for (const tema of ['light', 'dark']) {
       for (const w of LARGURAS) {
         const c = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema, deviceScaleFactor: 1 });

@@ -19,7 +19,7 @@
 .mapa-br .uf:focus-visible path { stroke: var(--focus); stroke-width: 2.2; }
 .mapa-br .uf[aria-pressed="true"] path { fill: var(--accent); stroke: var(--text); stroke-width: 1.2; }
 .mapa-br .uf-sigla { font: 600 9px/1 var(--font-sans); fill: var(--text-muted); pointer-events: none; }
-.mapa-br .uf[aria-pressed="true"] .uf-sigla { fill: var(--text); }
+.mapa-br .uf[aria-pressed="true"] .uf-sigla { fill: var(--on-primary); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; } /* o contorno mantém a sigla legível quando ela sai do estado (DF, ES, AL) */
 .mapa-br .uf[data-uf="DF"] .uf-sigla { font-size: 7px; }
 
 /* Lista de feriados */
