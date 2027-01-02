@@ -29,6 +29,9 @@ const busca = JSON.parse(readFileSync(join(root, '_partials/busca.json'), 'utf8'
 const item = (b, tarefa) => `<li${tarefa ? ' hidden' : ''}><a href="${b.href}" ${tarefa ? 'data-qb-task' : 'data-qb-tool'} data-search="${esc(b.termos)}"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=${site.version}#${b.icone}"/></svg><b>${esc(b.nome)}</b><small>${esc(b.descricao)}</small></a></li>`;
 const itens = [...busca.ferramentas.map(b => item(b, false)), ...busca.tarefas.map(b => item(b, true))].join('\n');
 
+// Imagem de cada ferramenta na janela de busca: assets/quebec/telas/<pasta>.webp, 720 x 540.
+const telas = busca.ferramentas.map(f => `<img data-view="${f.href}" src="/assets/quebec/telas/${f.href.replaceAll('/', '')}.webp" alt="" width="720" height="540" loading="lazy" hidden>`).join('');
+
 // Catálogo: cada ferramenta com as tarefas que abrem direto.
 const pasta = href => href.split('#')[0];
 const catalogo = busca.ferramentas.map(f => {
@@ -42,7 +45,7 @@ const blocks = {
   header: attrs => {
     const active = /active="([^"]*)"/.exec(attrs)?.[1] ?? '';
     if (active && !site.nav.some(n => n.id === active)) throw Error(`active="${active}" não existe em site.json`);
-    return fill(part('header.html'), { v: site.version, nav: nav(active), menu: menu(active), busca: itens });
+    return fill(part('header.html'), { v: site.version, nav: nav(active), menu: menu(active), busca: itens, telas });
   },
   footer: () => fill(part('footer.html'), { v: site.version, tagline: esc(site.tagline), tools, apps })
 };

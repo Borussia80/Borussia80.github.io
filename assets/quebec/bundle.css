@@ -477,8 +477,8 @@ button.qb-card { padding: var(--space-5); border: 0; background: var(--surface-s
 button.qb-card:hover { background: var(--surface-tint); box-shadow: none; }
 .qb-btn:active, .qb-chip:active, .qb-find:active, .qb-menu-btn:active, .qb-theme-btn:active { transform: scale(0.97); }
 
-/* Janela de busca */
-.qb-launch { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 96px); margin: max(48px, 9vh) auto auto; padding: 0; border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); overflow: hidden; }
+/* Janela de busca. No computador, a lista fica ao lado de uma imagem real do que vai abrir, e a altura não muda ao digitar. */
+.qb-launch { width: min(960px, calc(100vw - 48px)); max-height: calc(100dvh - 96px); margin: max(48px, 9vh) auto auto; padding: 0; border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); overflow: hidden; }
 .qb-launch[open] { display: flex; flex-direction: column; }
 .qb-launch::backdrop { background: var(--veil); }
 .qb-launch-top { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6); border-bottom: 1px solid var(--border); }
@@ -491,8 +491,8 @@ button.qb-card:hover { background: var(--surface-tint); box-shadow: none; }
 .qb-go-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .qb-launch-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); cursor: pointer; }
 .qb-launch-close:hover { background: var(--surface-sunken); }
-.qb-go-none { margin: 0; padding: var(--space-5) var(--space-3); font: 400 var(--size-lead)/26px var(--font-sans); color: var(--text-muted); }
-.qb-launch-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3); }
+.qb-launch-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); min-height: 0; height: 552px; }
+.qb-launch-list { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3); }
 .qb-go-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .qb .qb-go-list a { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-2); align-items: center; min-height: 64px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--text); text-decoration: none; }
 .qb-go-list svg { grid-row: 1 / 3; width: 24px; height: 24px; color: var(--primary); }
@@ -504,12 +504,30 @@ button.qb-card:hover { background: var(--surface-tint); box-shadow: none; }
 .qb .qb-go-list:has(a:focus-visible) .is-hit a:not(:focus-visible) { background: none; color: var(--text); }
 .qb-go-list:has(a:focus-visible) .is-hit a:not(:focus-visible) small { color: var(--text-muted); }
 .qb-go-list:has(a:focus-visible) .is-hit a:not(:focus-visible) svg { color: var(--primary); }
+.qb-go-none { padding: var(--space-4) var(--space-3) var(--space-5); overflow-wrap: anywhere; }
+.qb-go-none b { display: block; font: 600 var(--size-sub)/1.3 var(--font-display); letter-spacing: -0.02em; }
+.qb-go-none p { margin: var(--space-2) 0 var(--space-5); max-width: 24em; font: 400 var(--size-body)/24px var(--font-sans); color: var(--text-muted); }
+.qb-launch-view { padding: var(--space-6); background: var(--surface-sunken); }
+.qb-launch-tela:not([hidden]) { display: flex; flex-direction: column; height: 100%; }
+.qb-launch-dica b { font-size: var(--size-sub); line-height: 1.3; letter-spacing: -0.02em; }
+.qb-launch-dica p { margin: var(--space-2) 0 var(--space-6); font: 400 var(--size-body)/24px var(--font-sans); color: var(--text-muted); }
+.qb-launch-dica ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.qb-launch-dica li { border-bottom: 1px solid var(--border); }
+.qb-launch-dica button { display: block; width: 100%; min-height: 52px; padding: var(--space-2) 0; border: 0; background: none; text-align: left; font: 400 var(--size-lead)/26px var(--font-sans); color: var(--link); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .qb-launch-dica button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } }
+.qb-launch-view img { display: block; width: 100%; height: auto; margin-bottom: auto; }
+.qb-launch-view b { display: block; font: 600 var(--size-head)/1.15 var(--font-display); letter-spacing: -0.03em; }
+.qb-launch-tela b { margin-top: var(--space-5); }
+.qb-launch-tela span { margin-top: var(--space-1); font: 400 var(--size-body)/24px var(--font-sans); color: var(--text-muted); }
 .qb-launch-keys { display: none; gap: var(--space-6); margin: 0; padding: var(--space-3) var(--space-6); border-top: 1px solid var(--border); font: 400 var(--size-note)/24px var(--font-sans); color: var(--text-muted); }
 .qb-launch-keys kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font: 500 var(--size-note)/22px var(--font-sans); text-align: center; color: var(--text); }
 @media (hover: hover) and (pointer: fine) { .qb-launch-keys { display: flex; } }
+.qb-launch.is-idle .k-abrir, .qb-launch.is-none .k-lista { display: none; }
+@media (max-width: 860px) { .qb-launch { width: min(620px, calc(100vw - 32px)); } .qb-launch-body { grid-template-columns: minmax(0, 1fr); } .qb-launch-view { display: none; } }
 @media (max-width: 600px) {
   .qb-launch { width: 100%; max-width: none; max-height: var(--qb-vh, 100dvh); margin: 0; border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
   .qb-launch-top { padding: 6px var(--space-3) 6px var(--space-5); }
+  .qb-launch-body { height: auto; }
 }
 /* Só anima na abertura por clique ou toque; pelo teclado aparece de uma vez. */
 .qb-launch.is-soft, .qb-launch.is-soft::backdrop { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
