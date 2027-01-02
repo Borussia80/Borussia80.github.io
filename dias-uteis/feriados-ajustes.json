@@ -1,5 +1,5 @@
 {
-  "descricao": "Correções sobre o date-holidays, revisadas em 25/11/2026 a partir da conferência cruzada (tests/relatorio-feriados.md). Cada item tem fonte. acao: remover (por mmdd, ou por nome em todos os anos) | adicionar; uf: sigla ou null (nacional); desde/ate: anos inclusivos.",
+  "descricao": "Correções sobre o date-holidays, revisadas em 25/11/2026 a partir da conferência cruzada (tests/relatorio-feriados.md) e em 01/01/2027, na homologação, com a lei de cada feriado estadual. Cada item tem fonte. acao: remover (por mmdd, ou por nome em todos os anos) | adicionar; uf: sigla ou null (nacional); desde/ate: anos inclusivos.",
   "itens": [
     { "uf": "PE", "acao": "remover", "nome": "Revolução Pernambucana de 1817", "fonte": "date-holidays usa o 1º domingo de março; a lei fixa 6 de março" },
     { "uf": "PE", "acao": "adicionar", "mmdd": "03-06", "nome": "Data Magna de Pernambuco", "desde": 2018, "fonte": "Lei estadual PE 16.059/2017 (legis.alepe.pe.gov.br, id 28224)" },
@@ -10,6 +10,13 @@
     { "uf": "AM", "acao": "adicionar", "mmdd": "12-08", "nome": "Nossa Senhora da Conceição", "fonte": "Feriado estadual do Amazonas (padroeira do estado); confirmado por joaopbini/feriados-brasil e feriados-dev-oss" },
     { "uf": "MA", "acao": "adicionar", "mmdd": "12-08", "nome": "Nossa Senhora da Conceição", "fonte": "Feriado estadual do Maranhão (imprensa: Folha de Pernambuco, 'Por que 8 de dezembro é feriado em parte do Brasil?')" },
     { "uf": "AP", "acao": "adicionar", "mmdd": "05-15", "nome": "Dia de Cabralzinho", "fonte": "Feriado estadual do Amapá (Portaria SJAP/TRF1; joaopbini/feriados-brasil)" },
-    { "uf": "AP", "acao": "adicionar", "mmdd": "07-25", "nome": "Dia de São Tiago", "fonte": "Feriado estadual do Amapá (joaopbini/feriados-brasil e feriados-dev-oss)" }
+    { "uf": "AP", "acao": "adicionar", "mmdd": "07-25", "nome": "Dia de São Tiago", "fonte": "Feriado estadual do Amapá (joaopbini/feriados-brasil e feriados-dev-oss)" },
+    { "uf": "AC", "acao": "adicionar", "mmdd": "11-17", "nome": "Tratado de Petrópolis", "fonte": "Lei estadual AC 57/1965; Decreto AC 11.809/2025 (calendário 2026, com a comemoração adiada para 19/11)" },
+    { "uf": "MA", "acao": "adicionar", "mmdd": "03-08", "nome": "Dia Internacional da Mulher", "desde": 2027, "fonte": "Lei estadual MA originada do PL 126/2022, publicada no Diário Oficial em 19/03/2026 (Imirante, 24/03/2026); número da lei a confirmar" },
+    { "uf": "PB", "acao": "remover", "mmdd": "07-26", "fonte": "Lei estadual PB 10.601/2015 revogou o art. 2º da Lei 3.489/1967 e extinguiu o feriado (legisweb 273251; MPPB)" },
+    { "uf": "PR", "acao": "remover", "mmdd": "12-19", "fonte": "Lei estadual PR 18.384/2014: a data não constitui feriado civil (legisweb 278845)" },
+    { "uf": "RO", "acao": "remover", "mmdd": "06-18", "desde": 2020, "fonte": "STF, ADI 3.940, 19/03/2020: Lei RO 1.026/2001 inconstitucional (TRE-RO)" },
+    { "uf": "TO", "acao": "remover", "mmdd": "03-18", "fonte": "Lei estadual TO 2.013/2009 retirou o feriado da Lei 960/1998" },
+    { "uf": "TO", "acao": "adicionar", "mmdd": "08-15", "nome": "Senhor do Bonfim", "desde": 2025, "fonte": "Lei estadual TO 4.509/2024" }
   ]
 }
