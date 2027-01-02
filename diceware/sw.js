@@ -1,9 +1,9 @@
-const CACHE_NAME = 'diceware-pwa-v23-quebec-3.2.0';
+const CACHE_NAME = 'diceware-pwa-v24-quebec-3.3.0';
 const APP_SHELL = [
   './', './manifest.webmanifest', './icon.svg', './wordlists.js', './AUDITORIA-LISTAS.md',
   './style.css?v=5', './app.js?v=1', './register-sw.js?v=1', '../assets/quebec/theme-head.js?v=1', '../lib/entropia-markov.js?v=1', '../lib/senhas-core.js?v=1',
-  '../assets/quebec/tokens.css?v=3.2.0', '../assets/quebec/bundle.css?v=3.2.0',
-  '../assets/quebec/quebec.js?v=3.2.0', '../assets/quebec/icons.svg?v=3.2.0',
+  '../assets/quebec/tokens.css?v=3.3.0', '../assets/quebec/bundle.css?v=3.3.0',
+  '../assets/quebec/quebec.js?v=3.3.0', '../assets/quebec/icons.svg?v=3.3.0',
   '../assets/quebec/fonts/SchibstedGrotesk-var.woff2', '../assets/quebec/fonts/JetBrainsMono-400.woff2', '../assets/quebec/fonts/JetBrainsMono-600.woff2',
   '../assets/quebec/logos/nome_quebec.svg', '../assets/quebec/logos/nome_quebec_branco.svg', '../assets/quebec/logos/simbolo_qb_invertido.svg',
   '../assets/quebec/logos/favicon_16.png', '../assets/quebec/logos/favicon_32.png',

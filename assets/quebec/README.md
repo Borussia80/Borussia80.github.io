@@ -1,6 +1,6 @@
 # assets/quebec
 
-Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.2.0** do site, direção B.1, ainda não publicada no design system (veja `VERSION`).
+Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.3.0** do site, direção B.1, ainda não publicada no design system (veja `VERSION`).
 
 | Arquivo | Origem no design system | Observação |
 | --- | --- | --- |
@@ -58,3 +58,7 @@ Cabeçalho, rodapé e `<head>` das páginas vêm de `_partials/` via `node tools
 
 - Janela de busca com imagem da ferramenta ao lado da lista. Imagens em `telas/`, 720 x 540, uma por ferramenta.
 - Estado inicial com exemplos do que escrever e estado sem resultado com a palavra digitada e volta à lista completa.
+
+## 3.3.0 (01/01/2027)
+
+- `.qb-split`: entrada à esquerda e resultado à direita no conversor e nas senhas.

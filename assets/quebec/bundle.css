@@ -446,6 +446,13 @@ table, .qb-kv { font-variant-numeric: tabular-nums; }
 
 /* Resultado: o maior texto da página, em azul. */
 .qb-output { min-height: 0; padding: 0; border: 0; background: none; font: 600 var(--size-result)/1.02 var(--font-display); letter-spacing: -0.04em; color: var(--primary); }
+.qb-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: stretch; }
+.qb-panel.qb-split { padding: 0; border: 0; border-radius: 0; background: none; }
+.qb-split-out { display: flex; flex-direction: column; padding: clamp(20px, 2.6vw, 36px); background: var(--surface-sunken); min-height: 300px; }
+.qb-split-out h2 { margin: 0 0 auto; padding-bottom: var(--space-6); font: 400 var(--size-body)/24px var(--font-sans); letter-spacing: 0; color: var(--text); }
+.qb-split-out .qb-help { margin: var(--space-4) 0 0; }
+.qb-split .qb-row2 + .qb-actions { margin-top: var(--space-5); }
+@media (max-width: 860px) { .qb-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); } .qb-split-out { min-height: 0; margin: 0 calc(-1 * var(--space-4)); } }
 
 /* Superfícies: linha e espaço no lugar de cartão. */
 .qb-page-head h1 { margin: 0; }
@@ -473,6 +480,7 @@ table, .qb-kv { font-variant-numeric: tabular-nums; }
 .qb-check { background: none; }
 .qb-panel { padding: 0; border: 0; border-radius: 0; background: none; }
 .qb-grid > .qb-panel { padding: clamp(20px, 2.4vw, 32px); background: var(--surface-sunken); }
+.qb-split-out .qb-control--mono { min-height: 64px; font-size: var(--size-sub); color: var(--primary); }
 button.qb-card { padding: var(--space-5); border: 0; background: var(--surface-sunken); }
 button.qb-card:hover { background: var(--surface-tint); box-shadow: none; }
 .qb-btn:active, .qb-chip:active, .qb-find:active, .qb-menu-btn:active, .qb-theme-btn:active { transform: scale(0.97); }
@@ -555,4 +563,4 @@ button.qb-card:hover { background: var(--surface-tint); box-shadow: none; }
 .qb-footer .qb-theme { margin-right: calc(-1 * var(--space-4)); }
 .qb-footer .qb-theme button[aria-pressed="true"] { background: var(--band-border); }
 @media (max-width: 860px) { .qb-footer .qb-foot-grid { grid-template-columns: 1fr 1fr; } .qb-foot-brand { grid-column: 1 / -1; } .qb-footer .qb-theme { margin: 0; } }
-@media (max-width: 600px) { .qb-container { padding: 0 var(--space-5); } .qb-page { padding-left: var(--space-5); padding-right: var(--space-5); } }
+@media (max-width: 600px) { .qb-container { padding: 0 var(--space-5); } .qb-page { padding-left: var(--space-5); padding-right: var(--space-5); } .qb-split-out { margin: 0 calc(-1 * var(--space-5)); } }
