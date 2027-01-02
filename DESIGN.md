@@ -10,7 +10,9 @@ O produto aparece grande e a marca fala pouco. Cada aplicativo ou ferramenta tem
 
 A referência de maturidade é a Readdle: marca-mãe discreta, produto em cena, vitrine clara. Não usar texto, ícone, imagem ou composição dela.
 
-**Conceito:** "Mais ou menos não resolve." O vago aparece apagado ou pequeno; o exato, grande. Todo exemplo sai de um produto real e pode ser repetido por quem lê.
+**Conceito:** "Mais ou menos não resolve." Na tela, o vago aparece apagado ou pequeno; o exato, grande. Todo exemplo sai de um produto real e pode ser repetido por quem lê.
+
+**Onde está o resto:** conceito, arquitetura e compromissos em `docs/MARCA.md`; redação em `docs/VOZ-DA-MARCA.md`. Os dois ficam no repositório `quebec-web` e valem para os dois sites. Este documento trata só do que se vê.
 
 ## Marca
 
@@ -76,11 +78,9 @@ Schibsted Grotesk em tudo; JetBrains Mono em senha e código. Oito tamanhos, os 
 
 Só `transform`, `opacity` e cor. Botão pressionado a 97% em 160 ms; cartão, a 98,5%. Pelo teclado, nada desliza. Com movimento reduzido, nada se desloca. Nada anda sozinho.
 
-## Texto
+## Texto na tela
 
-- Uma linha por produto, com verbo concreto, e um fato que dê para verificar no lugar de prêmio ou número de usuários.
-- Tela com números inventados leva "Dados ilustrativos" à vista.
-- Só publicar compromisso que o produto já cumpre.
+Uma linha por produto e um fato que dê para verificar. Tela com números inventados leva "Dados ilustrativos" à vista. O restante está no guia de voz.
 
 ## Catálogo
 

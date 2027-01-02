@@ -82,6 +82,6 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     assert.equal(result.fetchBlocked, true);
     for (const directive of ['script-src-elem','style-src-elem','connect-src']) assert.ok(result.violations.includes(directive), directive);
     await neg.close();
-    console.log('CSP: duas camadas, bloqueios reais de script/estilo/fetch e Diceware v24 offline (reload, nova aba e atalho antigo) sem violações inesperadas.');
+    console.log('CSP: duas camadas, bloqueios reais de script/estilo/fetch e Diceware offline (reload, nova aba e atalho antigo) sem violações inesperadas.');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
