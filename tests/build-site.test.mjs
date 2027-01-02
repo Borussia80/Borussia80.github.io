@@ -26,6 +26,9 @@ for (const href of hrefs) assert.ok(!/noindex/.test(readFileSync(join(dist, href
 for (const name of ['tests', 'tools', '_partials', '.github']) assert.ok(!existsSync(join(dist, name)), name);
 for (const name of ['_headers', '404.html']) assert.ok(existsSync(join(dist, name)), name);
 assert.match(readFileSync(join(dist, '404.html'), 'utf8'), /Página não encontrada/);
+for (const file of manifest.files.filter(f => f.endsWith('.html') && !f.startsWith('assets/'))) {
+  assert.match(readFileSync(join(dist, file), 'utf8'), /<span data-qb-year>\d{4}<\/span> quebec · Desenvolvido pela quebec\.com\.br<\/span>/, file + ': crédito institucional');
+}
 const fixture = mkdtempSync(join(tmpdir(), 'quebec-build-'));
 try {
   for (const file of manifest.files) {
