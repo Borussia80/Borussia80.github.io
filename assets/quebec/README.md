@@ -1,6 +1,6 @@
 # assets/quebec
 
-Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.3.0** do site, direção B.1, ainda não publicada no design system (veja `VERSION`).
+Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.4.0** do site, vitrine sobre a B.1, ainda não publicada no design system (veja `VERSION`).
 
 | Arquivo | Origem no design system | Observação |
 | --- | --- | --- |
@@ -62,3 +62,11 @@ Cabeçalho, rodapé e `<head>` das páginas vêm de `_partials/` via `node tools
 ## 3.3.0 (01/01/2027)
 
 - `.qb-split`: entrada à esquerda e resultado à direita no conversor e nas senhas.
+
+## 3.4.0 (01/01/2027)
+
+- `apps.svg` e `apps/klipper.webp`: ícones de produto, na classe `.qb-app`. Aparecem no catálogo, no título de cada ferramenta e na busca.
+- Cabeçalho azul nos dois temas, só com o nome branco.
+- Tokens de produto (`--p-*`), de cena (`--cena-*`), de título (`--title`) e canto de 28 px (`--radius-2xl`).
+- `--surface-sunken` passa de #F5F5F5 para #F4F6F9.
+- Arquivos iguais aos de `site/assets/quebec/` no repositório `quebec-web`. Mudança em um entra nos dois.

@@ -26,7 +26,11 @@ const apps = site.apps.map(a => a.href ? `<li><a href="${a.href}" rel="noopener 
 
 // Janela de busca: ferramentas e tarefas vêm de _partials/busca.json.
 const busca = JSON.parse(readFileSync(join(root, '_partials/busca.json'), 'utf8'));
-const item = (b, tarefa) => `<li${tarefa ? ' hidden' : ''}><a href="${b.href}" ${tarefa ? 'data-qb-task' : 'data-qb-tool'} data-search="${esc(b.termos)}"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=${site.version}#${b.icone}"/></svg><b>${esc(b.nome)}</b><small>${esc(b.descricao)}</small></a></li>`;
+// Ferramenta aparece com o próprio ícone (apps.svg, nome igual ao da pasta); tarefa, com o ícone da ação.
+const folha = readFileSync(join(root, 'assets/quebec/apps.svg'), 'utf8');
+for (const f of busca.ferramentas) if (!folha.includes(`id="app-${f.href.replaceAll('/', '')}"`)) throw Error(`ferramenta sem ícone em apps.svg: ${f.href}`);
+const app = href => `<svg class="qb-app" aria-hidden="true"><use href="/assets/quebec/apps.svg?v=${site.version}#app-${href.replaceAll('/', '')}"/></svg>`;
+const item = (b, tarefa) => `<li${tarefa ? ' hidden' : ''}><a href="${b.href}" ${tarefa ? 'data-qb-task' : 'data-qb-tool'} data-search="${esc(b.termos)}">${tarefa ? `<svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v=${site.version}#${b.icone}"/></svg>` : app(b.href)}<b>${esc(b.nome)}</b><small>${esc(b.descricao)}</small></a></li>`;
 const itens = [...busca.ferramentas.map(b => item(b, false)), ...busca.tarefas.map(b => item(b, true))].join('\n');
 
 // Imagem de cada ferramenta na janela de busca: assets/quebec/telas/<pasta>.webp, 720 x 540.
@@ -36,7 +40,7 @@ const telas = busca.ferramentas.map(f => `<img data-view="${f.href}" src="/asset
 const pasta = href => href.split('#')[0];
 const catalogo = busca.ferramentas.map(f => {
   const ts = busca.tarefas.filter(t => pasta(t.href) === f.href);
-  return `<li data-qb-item data-category="${f.categoria}" data-search="${esc(f.termos)}"><a class="cat-nome" href="${f.href}"><b>${esc(f.nome)}</b><span>${esc(f.descricao)}</span></a>${ts.length ? `<div class="cat-tarefas">${ts.map(t => `<a href="${t.href}" data-search="${esc(t.termos)}">${esc(t.nome)}</a>`).join('')}</div>` : ''}</li>`;
+  return `<li data-qb-item data-category="${f.categoria}" data-search="${esc(f.termos)}"><a class="cat-nome" href="${f.href}">${app(f.href)}<b>${esc(f.nome)}</b><span>${esc(f.descricao)}</span></a>${ts.length ? `<div class="cat-tarefas">${ts.map(t => `<a href="${t.href}" data-search="${esc(t.termos)}">${esc(t.nome)}</a>`).join('')}</div>` : ''}</li>`;
 }).join('\n');
 
 const blocks = {
