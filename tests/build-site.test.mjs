@@ -12,17 +12,23 @@ const walk = (dir, prefix = '') => readdirSync(dir, { withFileTypes: true }).fla
   e.isDirectory() ? walk(join(dir, e.name), prefix + e.name + '/') : [prefix + e.name]);
 assert.deepEqual(walk(dist).sort(), [...manifest.files].sort(), 'dist deve coincidir exatamente com a lista');
 const catalog = readFileSync(join(root, 'index.html'), 'utf8');
-const cards = [...catalog.matchAll(/<a\b[^>]*\bdata-qb-item\b[^>]*>/gi)];
+const cards = [...catalog.matchAll(/<a class="cat-nome"[^>]*>/gi)];
 assert.ok(cards.length > 0, 'catálogo deve ter ferramentas');
 for (const [card] of cards) {
   const href = /\bhref=["']([^"']+)["']/i.exec(card)?.[1];
   assert.ok(href && /^\/[\w-]+\/$/.test(href), 'rota interna esperada no catálogo: ' + href);
   assert.ok(existsSync(join(dist, href.slice(1), 'index.html')), 'ferramenta ausente: ' + href);
 }
-for (const dir of ['dias-uteis', 'eisenhower']) assert.ok(existsSync(join(dist, dir, 'index.html')), dir);
+const hrefs = cards.map(([card]) => /\bhref="([^"]+)"/.exec(card)[1]).sort();
+const { ferramentas } = JSON.parse(readFileSync(join(root, '_partials/busca.json'), 'utf8'));
+assert.deepEqual(hrefs, ferramentas.map(f => f.href).sort(), 'catálogo e busca listam as mesmas ferramentas');
+for (const href of hrefs) assert.ok(!/noindex/.test(readFileSync(join(dist, href.slice(1), 'index.html'), 'utf8')), 'ferramenta do catálogo com noindex: ' + href);
 for (const name of ['tests', 'tools', '_partials', '.github']) assert.ok(!existsSync(join(dist, name)), name);
 for (const name of ['_headers', '404.html']) assert.ok(existsSync(join(dist, name)), name);
 assert.match(readFileSync(join(dist, '404.html'), 'utf8'), /Página não encontrada/);
+for (const file of manifest.files.filter(f => f.endsWith('.html') && !f.startsWith('assets/'))) {
+  assert.match(readFileSync(join(dist, file), 'utf8'), /<span data-qb-year>\d{4}<\/span> quebec · Desenvolvido pela quebec\.com\.br<\/span>/, file + ': crédito institucional');
+}
 const fixture = mkdtempSync(join(tmpdir(), 'quebec-build-'));
 try {
   for (const file of manifest.files) {
@@ -51,4 +57,4 @@ try {
   symlinkSync(join(fixture, '404.html'), join(fixture, 'index.html'));
   assert.throws(() => buildSite(fixture), /Entrada não classificada|Tipo de arquivo inválido/);
 } finally { rmSync(fixture, { recursive: true, force: true }); }
-console.log('Build validado: catálogo (' + cards.length + '), duas betas, 404, exclusões, lista positiva e rejeição de links.');
+console.log('Build validado: catálogo (' + cards.length + '), igual à busca, 404, exclusões, lista positiva e rejeição de links.');

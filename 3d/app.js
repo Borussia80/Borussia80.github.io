@@ -16,7 +16,7 @@ const LOADERS = {
   glb: async () => new (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader()
 };
 const fmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
-const css = name => getComputedStyle(document.body).getPropertyValue(name).trim();
+const css = name => getComputedStyle(document.querySelector('main')).getPropertyValue(name).trim();
 
 let renderer, scene, camera, controls, model, material, frameBox;
 
@@ -28,8 +28,8 @@ function setup() {
   camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1e6);
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 3); camera.add(sun); scene.add(camera);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa39a, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(1, 2, 3); camera.add(sun); scene.add(camera);
   material = new THREE.MeshStandardMaterial({ metalness: 0.1, roughness: 0.6, side: THREE.DoubleSide });
   applyTheme();
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -38,7 +38,7 @@ function setup() {
 }
 
 // Cores vêm dos tokens, então o modelo acompanha o tema claro/escuro.
-function applyTheme() { if (material) material.color.set(css('--accent') || '#1D4673'); }
+function applyTheme() { if (material) material.color.set(css('--accent') || '#102D50'); }
 
 function resize() {
   const { clientWidth: w, clientHeight: h } = el.viewer;

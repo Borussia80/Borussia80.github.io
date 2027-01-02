@@ -37,19 +37,20 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     await page.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
     const cache = await page.evaluate(async () => {
       const names = await caches.keys();
-      const name = names.find(n => n.startsWith('diceware-pwa-v19'));
+      const name = names.find(n => n.startsWith('diceware-pwa-v27'));
       if (!name) return {name, paths:[]};
       const c = await caches.open(name);
       const home = await c.match('/diceware/');
       return {name, paths:(await c.keys()).map(r=>new URL(r.url).pathname),
         canonical: home && !home.redirected && home.ok, csp:home?.headers.get('content-security-policy')};
     });
-    assert.ok(cache.name && cache.paths.includes('/diceware/app.js') && cache.paths.includes('/assets/quebec/theme-head.js'));
+    assert.ok(cache.name && cache.paths.includes('/diceware/app.js') && cache.paths.includes('/assets/quebec/theme-head.js') && cache.paths.includes('/assets/quebec/apps.svg'));
     assert.ok(cache.canonical, 'Fallback offline deve ser canônico e não redirecionado');
     assert.ok(cache.csp?.includes("connect-src 'none'"), 'CSP restritiva deve permanecer no HTML em cache');
     assert.ok(!cache.paths.includes('/diceware/index.html'), 'Não guardar redirect do index.html');
     await ctx.setOffline(true);
     await page.reload();
+    assert.match(await page.locator('.qb-lead').innerText(), /Gere uma frase-senha/, 'Texto revisado disponível offline');
     await page.locator('#genBtn').click();
     await page.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
     // Também simula reabrir o PWA numa aba nova e atalhos instalados antes da v18.
@@ -57,6 +58,9 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     await reopened.goto(base + '/diceware/');
     await reopened.locator('#genBtn').click();
     await reopened.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
+    const semDesenho = await reopened.evaluate(() => [...document.querySelectorAll('header svg use, main svg use')]
+      .filter(u => u.closest('svg').getBoundingClientRect().width > 0 && !u.getBoundingClientRect().width).map(u => u.getAttribute('href')));
+    assert.deepEqual(semDesenho, [], 'Ícones devem aparecer offline (cache longo em _headers)');
     await reopened.goto(base + '/diceware/index.html');
     await reopened.locator('#genBtn').click();
     await reopened.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
@@ -81,6 +85,6 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     assert.equal(result.fetchBlocked, true);
     for (const directive of ['script-src-elem','style-src-elem','connect-src']) assert.ok(result.violations.includes(directive), directive);
     await neg.close();
-    console.log('CSP: duas camadas, bloqueios reais de script/estilo/fetch e Diceware v19 offline (reload, nova aba e atalho antigo) sem violações inesperadas.');
+    console.log('CSP: duas camadas, bloqueios reais de script/estilo/fetch e Diceware offline (reload, nova aba e atalho antigo) sem violações inesperadas.');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

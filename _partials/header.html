@@ -1,17 +1,24 @@
 <a class="qb-btn qb-btn--primary qb-skip" href="#conteudo">Pular para o conteúdo</a>
 <div class="qb-header-wrap">
   <header class="qb-header"><div class="qb-container">
-    <a class="qb-brand" href="/" aria-label="quebec ferramentas, início"><img class="qb-only-light" src="/assets/quebec/logos/nome_quebec.svg" alt="quebec" width="76" height="28"><img class="qb-only-dark" src="/assets/quebec/logos/nome_quebec_branco.svg" alt="quebec" width="76" height="28"><span class="qb-sub">ferramentas</span></a>
+    <a class="qb-brand" href="/" translate="no" aria-label="quebec ferramentas, início"><img src="/assets/quebec/logos/nome_quebec_branco.svg" alt="quebec" width="108" height="40"><span class="qb-sub">ferramentas</span></a>
     <nav class="qb-nav" aria-label="Principal">{{nav}}</nav>
     <a class="qb-find" href="/" data-qb-open aria-label="Buscar ferramenta ou tarefa"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v={{v}}#search"/></svg><span>Buscar</span></a>
+    <button class="qb-theme-btn" type="button" data-qb-theme-toggle aria-label="Trocar tema"><span class="qb-only-light"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v={{v}}#moon"/></svg></span><span class="qb-only-dark"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v={{v}}#sun"/></svg></span></button>
     <button class="qb-menu-btn" type="button" aria-expanded="false" aria-controls="menu-celular" aria-label="Menu"><span class="i-open"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v={{v}}#menu"/></svg></span><span class="i-close"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v={{v}}#close"/></svg></span></button>
   </div></header>
-  <nav class="qb-mobile-nav" id="menu-celular" aria-label="Principal (celular)" hidden>{{nav}}</nav>
+  <div class="qb-mobile-nav" id="menu-celular" hidden>
+    <nav aria-label="Principal (celular)">{{menu}}</nav>
+    <div class="qb-menu-mais"><a href="https://quebec.com.br/">Site da quebec</a><a href="https://klipper.quebec.com.br/">Klipper</a></div>
+    <div class="qb-theme" role="group" aria-label="Tema"><button type="button" data-qb-theme-set="system" aria-pressed="true">Sistema</button><button type="button" data-qb-theme-set="light" aria-pressed="false">Claro</button><button type="button" data-qb-theme-set="dark" aria-pressed="false">Escuro</button></div>
+  </div>
 </div>
 <dialog class="qb-launch" data-qb-launch aria-label="Buscar ferramenta ou tarefa">
   <div class="qb-launch-top"><label class="qb-go-search"><span class="qb-visually-hidden">Buscar ferramenta ou tarefa</span><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v={{v}}#search"/></svg><input type="search" placeholder="Ex.: juntar PDF" autocomplete="off" spellcheck="false" enterkeyhint="go" data-qb-go></label><button class="qb-launch-close" type="button" data-qb-close aria-label="Fechar"><svg class="qb-i" aria-hidden="true"><use href="/assets/quebec/icons.svg?v={{v}}#close"/></svg></button></div>
-  <div class="qb-launch-body"><ul class="qb-go-list">
+  <div class="qb-launch-body"><div class="qb-launch-list"><ul class="qb-go-list">
 {{busca}}
-  </ul><p class="qb-go-none" data-qb-none hidden>Nenhuma ferramenta faz isso ainda. Tente “pdf”, “senha” ou “medida”.</p><p class="qb-visually-hidden" role="status" data-qb-go-status></p></div>
-  <p class="qb-launch-keys" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> percorrer</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> fechar</span></p>
+  </ul><div class="qb-go-none" data-qb-none hidden><b>Nenhum resultado para “<span data-qb-none-q></span>”</b><p>Tente um termo mais curto, como PDF, senha ou prazo.</p><button class="qb-btn qb-btn--secondary" type="button" data-qb-reset>Ver todas as ferramentas</button></div><p class="qb-visually-hidden" role="status" data-qb-go-status></p></div>
+  <div class="qb-launch-view"><div class="qb-launch-tela" data-qb-tela aria-hidden="true" hidden>{{telas}}<b data-view-name></b><span data-view-desc></span></div>
+  <div class="qb-launch-dica" data-qb-dica><b>Encontre uma ferramenta</b><p>Busque pelo nome de uma ferramenta ou pela tarefa que deseja realizar.</p><ul><li><button type="button" data-qb-ex>juntar PDF</button></li><li><button type="button" data-qb-ex>somar dias úteis</button></li><li><button type="button" data-qb-ex>polegadas em milímetros</button></li></ul></div></div></div>
+  <p class="qb-launch-keys" aria-hidden="true"><span class="k-lista"><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span class="k-abrir"><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> fechar</span></p>
 </dialog>

@@ -1,6 +1,6 @@
 # assets/quebec
 
-Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **1.3.0** (veja `VERSION`).
+Base visual da marca quebec, copiada do design system **quebec — Design System**, versão **3.4.0** do site, vitrine sobre a B.1, ainda não publicada no design system (veja `VERSION`).
 
 | Arquivo | Origem no design system | Observação |
 | --- | --- | --- |
@@ -39,3 +39,34 @@ Cabeçalho, rodapé e `<head>` das páginas vêm de `_partials/` via `node tools
 - **Catálogo:** o campo da página entende os mesmos sinônimos. O que ele já achava continua sendo achado.
 - Sem mudança de cor, letra ou logotipo.
 - Escrito aqui: replique `quebec.js` e o bloco "v1.3" do `bundle.css` no design system antes de gerar a próxima versão.
+
+## 1.3.1 (01/01/2027)
+
+- Dias Úteis e Matriz de Eisenhower entram no catálogo, na busca, no rodapé e no menu do celular. `"menu": "celular"` em `site.json` deixa um item fora do menu do computador.
+
+## 3.0.0 (01/01/2027)
+
+- Base visual B.1, aprovada por Roberto em 01/01/2027: tokens, Schibsted Grotesk, cabeçalho, menu do celular, rodapé e componentes. Regras em `DESIGN.md`, conferidas por `tools/check-design.mjs`.
+- O nome e o símbolo continuam separados, como no guia de marca de 22/11/2026. O símbolo volta ao rodapé.
+
+## 3.1.0 (01/01/2027)
+
+- Catálogo: lista com as tarefas que abrem direto, gerada de `_partials/busca.json` no bloco `qb:catalogo`.
+- `.qb-simbolo` alinha o símbolo ao texto da abertura.
+
+## 3.2.0 (01/01/2027)
+
+- Janela de busca com imagem da ferramenta ao lado da lista. Imagens em `telas/`, 720 x 540, uma por ferramenta.
+- Estado inicial com exemplos do que escrever e estado sem resultado com a palavra digitada e volta à lista completa.
+
+## 3.3.0 (01/01/2027)
+
+- `.qb-split`: entrada à esquerda e resultado à direita no conversor e nas senhas.
+
+## 3.4.0 (01/01/2027)
+
+- `apps.svg` e `apps/klipper.webp`: ícones de produto, na classe `.qb-app`. Aparecem no catálogo, no título de cada ferramenta e na busca.
+- Cabeçalho azul nos dois temas, só com o nome branco.
+- Tokens de produto (`--p-*`), de cena (`--cena-*`), de título (`--title`) e canto de 28 px (`--radius-2xl`).
+- `--surface-sunken` passa de #F5F5F5 para #F4F6F9.
+- Arquivos iguais aos de `site/assets/quebec/` no repositório `quebec-web`. Mudança em um entra nos dois.

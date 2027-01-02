@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "tagline": "Ferramentas e aplicativos de engenharia e software.",
+  "version": "3.4.0",
+  "tagline": "Aplicativos e ferramentas online desenvolvidos no Brasil.",
   "nav": [
     {
       "id": "catalogo",
@@ -42,6 +42,20 @@
       "href": "/3d/",
       "label": "3D",
       "footer": "Visualizador 3D"
+    },
+    {
+      "id": "dias-uteis",
+      "href": "/dias-uteis/",
+      "label": "Dias úteis",
+      "footer": "Dias úteis e feriados",
+      "menu": "celular"
+    },
+    {
+      "id": "eisenhower",
+      "href": "/eisenhower/",
+      "label": "Eisenhower",
+      "footer": "Matriz de Eisenhower",
+      "menu": "celular"
     }
   ],
   "apps": [
@@ -50,7 +64,7 @@
       "href": "https://klipper.quebec.com.br/"
     },
     {
-      "label": "FlowCalc · em breve"
+      "label": "FlowCalc · em desenvolvimento"
     }
   ]
 }

@@ -1,86 +1,83 @@
-/* quebec — gerado de tokens.json do design system (pacote 1.2.1). Não editar à mão: altere o design system e gere de novo.
-   1.2.1: alinhado ao tokens.json do design system (presets de realce como tokens; seletores [data-qb-accent] e movimento reduzido ficam no bundle.css). */
-@font-face { font-family: 'TeX Gyre Adventor'; src: url('fonts/TeXGyreAdventor-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Inter'; src: url('fonts/Inter-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Inter'; src: url('fonts/Inter-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Inter'; src: url('fonts/Inter-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+/* quebec — tokens 3.4.0 (vitrine, sobre a B.1). Base neutra; o azul quebec marca a ação, a seleção, o resultado e a assinatura.
+   Alterações feitas aqui; replicar no tokens.json do design system antes de gerar outra versão. */
+@font-face { font-family: 'Schibsted Grotesk'; src: url('fonts/SchibstedGrotesk-var.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
 :root, [data-theme="light"] {
-  --navy-950: #08131F;
-  --navy-900: #0F1E31;
   --navy-800: #102D50;
-  --navy-700: #1D4673;
-  --navy-500: #3D6E9F;
-  --navy-300: #9CC0E6;
-  --navy-100: #E7EEF6;
-  --navy-050: #F3F6FA;
-  --slate-700: #4B5B70;
-  --slate-400: #7D8DA1;
-  --slate-200: #D8E0E9;
-  --slate-050: #F7F9FA;
-  --cyan-400: #4CC3F0;
-  --bg: var(--slate-050);
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-sunken: #EEF3F8;
-  --surface-tint: var(--navy-100);
-  --text: #0E1B2C;
-  --text-muted: var(--slate-700);
-  --border: var(--slate-200);
-  --border-strong: var(--slate-400);
+  --surface-sunken: #F4F6F9;
+  --surface-tint: #E8EDF3;
+  --text: #141414;
+  --text-muted: #5C5C5C;
+  --border: #DADADA;
+  --border-strong: #808080;
   --primary: var(--navy-800);
-  --primary-hover: #0A1F38;
+  --primary-hover: #1C4778;
   --on-primary: #FFFFFF;
-  --link: var(--navy-700);
+  --link: var(--navy-800);
   --focus: #1F78B8;
   --band: var(--navy-800);
   --on-band: #FFFFFF;
-  --on-band-muted: #B9CBE0;
-  --success: #1E7B4F;
-  --warning: #8F5410;
+  --on-band-muted: #C3D2E4;
+  --success: #14633C;
+  --warning: #8A4B0C;
   --danger: #B42318;
   --on-success: #FFFFFF;
   --accent: var(--primary);
   --accent-tint: var(--surface-tint);
-  --band-border: rgba(255,255,255,0.14);
-  --band-border-strong: rgba(255,255,255,0.28);
-  --accent-violeta: #6A3FC1;
-  --accent-violeta-tint: #F0EBFA;
-  --accent-ciano: #0B6A8F;
-  --accent-ciano-tint: #E3F3FA;
-  --shadow-sm: 0 1px 2px rgba(16,45,80,0.08);
-  --shadow-md: 0 6px 20px rgba(16,45,80,0.10);
+  --band-border: rgba(255,255,255,0.2);
+  --band-border-strong: rgba(255,255,255,0.45);
+  --veil: rgba(20,20,20,0.5);
+  --shadow-sm: none;
+  --shadow-md: 0 24px 64px -16px rgba(16,45,80,0.35);
+  /* Produtos. Fundo suave de cada um, com versão escura. */
+  --title: var(--navy-800);
+  --band-dim: #7F9BBB;
+  --band-hover: #1C4778;
+  --p-klipper: #BFD6EE;
+  --p-flowcalc: #DDEFF5;
+  --p-arquivo: #DDEFE6;
+  /* Cenas do carrossel: iguais nos dois temas, como as capturas. */
+  --cena-klipper: #BFD6EE;
+  --cena-3d: #EEF3FA;
+  --cena-pdf: #F7D5CB;
+  --cena-prazo: #FFDE80;
+  --cena-texto: #141414;
+  --cena-papel: #FFFFFF;
+  --cena-apoio: #5C6670;
+  --cena-marca: #DDE9F6;
+  --moldura: #0A0E16;
+  --sombra-tela: 0 30px 60px -18px rgba(11,31,56,0.5);
+  --app-borda: rgba(16,45,80,0.12);
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --bg: var(--navy-950);
-  --surface: var(--navy-900);
-  --surface-sunken: #0B1828;
-  --surface-tint: #14304F;
-  --text: #EEF3F8;
-  --text-muted: #A3B2C4;
-  --border: #25394F;
-  --border-strong: #5E7591;
-  --primary: var(--navy-300);
-  --primary-hover: #B9D3EE;
-  --on-primary: var(--navy-950);
-  --link: var(--navy-300);
-  --focus: var(--cyan-400);
-  --band: var(--navy-900);
-  --on-band: #EEF3F8;
-  --on-band-muted: #A3B2C4;
-  --success: #5CCB93;
-  --warning: #F0B45A;
-  --danger: #F28B82;
-  --on-success: var(--navy-950);
-  --band-border: rgba(255,255,255,0.12);
-  --band-border-strong: rgba(255,255,255,0.24);
-  --accent-violeta: #C3AEF5;
-  --accent-violeta-tint: #2A2347;
-  --accent-ciano: var(--cyan-400);
-  --accent-ciano-tint: #0F3144;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
-  --shadow-md: 0 8px 24px rgba(0,0,0,0.45);
+  --bg: #121212;
+  --surface: #1B1B1B;
+  --surface-sunken: #222222;
+  --surface-tint: #26364A;
+  --text: #F2F2F2;
+  --text-muted: #ABABAB;
+  --border: #383838;
+  --border-strong: #828282;
+  --primary: #B4D0EE;
+  --primary-hover: #D3E4F6;
+  --on-primary: #0B2038;
+  --link: #B4D0EE;
+  --focus: #7FC0EE;
+  --success: #7AD3A4;
+  --warning: #F0BD7A;
+  --danger: #FF9C90;
+  --on-success: #0B2038;
+  --veil: rgba(0,0,0,0.65);
+  --shadow-md: 0 24px 64px -12px rgba(0,0,0,0.7);
+  --title: var(--text);
+  --p-klipper: #1F3A5A;
+  --p-flowcalc: #173642;
+  --p-arquivo: #1A3529;
+  --app-borda: rgba(255,255,255,0.16);
   color-scheme: dark;
 }
 :root {
@@ -98,29 +95,38 @@
   --space-24: 96px;
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 28px;
   --radius-full: 999px;
-  --container: 1200px;
+  --container: 1240px;
   --container-narrow: 760px;
-  --header-height: 64px;
+  --header-height: 80px;
   --dur-1: 120ms;
   --dur-2: 200ms;
   --ease: cubic-bezier(.2,0,0,1);
-  --font-display: "TeX Gyre Adventor", "Century Gothic", "Avenir Next", system-ui, sans-serif;
-  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Tamanhos de texto: só estes oito. Título e resultado encolhem no celular. */
+  --size-note: 14px;
+  --size-body: 16px;
+  --size-lead: 18px;
+  --size-sub: 22px;
+  --size-head: 28px;
+  --size-section: clamp(34px, 4.4vw, 60px);
+  --size-result: clamp(40px, 5.6vw, 80px);
+  --size-hero: clamp(42px, 9vw + 12px, 88px);
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
-.display-xl { font-family: var(--font-display); font-size: 64px; line-height: 68px; font-weight: 700; letter-spacing: -0.02em; }
-.display-lg { font-family: var(--font-display); font-size: 48px; line-height: 54px; font-weight: 700; letter-spacing: -0.015em; }
-.h1 { font-family: var(--font-display); font-size: 36px; line-height: 42px; font-weight: 700; letter-spacing: -0.01em; }
-.h2 { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 700; }
-.h3 { font-family: var(--font-display); font-size: 20px; line-height: 26px; font-weight: 700; }
-.body-lg { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 400; }
-.body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
-.body-sm { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
-.label { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
-.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
-.eyebrow { font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 600; }
-.code { font-family: var(--font-mono); font-size: 14px; line-height: 22px; font-weight: 400; }
-.result { font-family: var(--font-mono); font-size: 32px; line-height: 40px; font-weight: 600; }
+.display-xl { font: 600 var(--size-hero)/1 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; }
+.display-lg { font: 600 var(--size-section)/1.04 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; }
+.h1, .h2 { font: 600 var(--size-head)/1.2 var(--font-display); letter-spacing: -0.02em; }
+.h3 { font: 600 var(--size-sub)/1.3 var(--font-display); letter-spacing: -0.02em; }
+.body-lg { font: 400 var(--size-lead)/1.5 var(--font-sans); }
+.body { font: 400 var(--size-body)/1.5 var(--font-sans); }
+.body-sm, .caption { font: 400 var(--size-note)/20px var(--font-sans); }
+.label { font: 600 var(--size-body)/1.5 var(--font-sans); }
+.code { font: 400 var(--size-note)/22px var(--font-mono); }
+.result { font: 600 var(--size-result)/1 var(--font-sans); }

@@ -90,7 +90,7 @@ function renderAno() {
     const td = (t, c) => { const x = document.createElement('td'); x.textContent = t; if (c) x.className = c; return x; };
     const tipo = document.createElement('td');
     const b = document.createElement('span'); b.className = `du-tipo du-tipo--${f.tipo}`; b.textContent = rotuloTipo(f); tipo.append(b);
-    tr.append(td(formatarData(f.data), 'qb-mono'), td(DIAS_SEMANA[f.semana].replace('-feira', '')), td(f.nome + (f.fimDeSemana ? ' (fim de semana)' : !f.naoUtil ? ' (dia útil)' : '')), tipo);
+    tr.append(td(formatarData(f.data)), td(DIAS_SEMANA[f.semana].replace('-feira', '')), td(f.nome + (f.fimDeSemana ? ' (fim de semana)' : !f.naoUtil ? ' (dia útil)' : '')), tipo);
     return tr;
   }));
   if (!linhas.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.textContent = 'Nenhum feriado.'; tr.append(td); el.lista.append(tr); }
@@ -197,7 +197,7 @@ async function iniciar() {
 
   const mapa = carregarMapa();
   try {
-    const r = await fetch('./feriados-br.json?v=1');
+    const r = await fetch('./feriados-br.json?v=3');
     if (!r.ok) throw new Error(r.status);
     dados = await r.json();
   } catch {

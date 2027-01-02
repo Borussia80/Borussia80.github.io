@@ -253,6 +253,18 @@ const LARGURAS = [1280, 1100, 860, 600, 375];
       await c.close();
     }
 
+    // 16. O quadro é desenhado por app.js: a página não pode pular quando ele aparece
+    for (const vp of [{ width: 412, height: 823 }, { width: 1280, height: 800 }]) {
+      const c = await browser.newContext({ viewport: vp });
+      await c.addInitScript(() => { window.salto = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) window.salto += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      const p = await c.newPage();
+      await p.route('**/eisenhower/app.js*', async r => { await new Promise(ok => setTimeout(ok, 400)); await r.continue(); });
+      await p.goto(base + '/eisenhower/'); await p.waitForSelector('html[data-eis-pronto="1"]'); await p.waitForTimeout(300);
+      const salto = await p.evaluate(() => window.salto);
+      assert.ok(salto < 0.1, `a página pulou ${salto.toFixed(3)} em ${vp.width}px ao desenhar o quadro`);
+      await c.close();
+    }
+
     assert.deepEqual(erros, [], 'sem erros no console');
     console.log('Eisenhower (e2e): adicionar, arrastar (mouse e toque com pressão longa) entre quadrantes e reordenar, teclado, menu, concluídas, Markdown, persistência, backup, sem storage, dados corrompidos, sem Sortable, 500 tarefas, 5 larguras × 2 temas: OK');
   } finally {

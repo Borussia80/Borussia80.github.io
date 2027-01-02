@@ -14,7 +14,8 @@ const FRASES = {
   'foto para pdf': '/pdf/#imageToPdf', 'pdf para jpg': '/pdf/#pdfToPng', 'escrever no pdf': '/pdf/#edit', 'paginação': '/pdf/#number',
   'password': '/senhas/', 'senha forte': '/senhas/', 'senha fácil de lembrar': '/diceware/', 'frase-senha': '/diceware/',
   'polegadas em mm': '/unidades/#in-mm', 'mm para polegadas': '/unidades/#mm-in', 'libras para quilos': '/unidades/#lb-kg', 'fahrenheit em celsius': '/unidades/#F-C',
-  'fluxograma': '/diagramas/', 'organograma': '/diagramas/', 'abrir stl': '/3d/', 'medir peça': '/3d/',
+  'fluxograma': '/diagramas/', 'organograma': '/diagramas/', 'prazo em dias úteis': '/dias-uteis/#t-somar', 'quantos dias úteis entre datas': '/dias-uteis/#t-contar', 'feriados 2027': '/dias-uteis/', 'lista de feriados': '/dias-uteis/#t-feriados', 'feriado': '/dias-uteis/', 'tarefas': '/eisenhower/', 'prioridade': '/eisenhower/',
+  'abrir stl': '/3d/', 'medir peça': '/3d/',
   'comprmir': '/pdf/#compress', 'jutnar': '/pdf/#merge'
 };
 
@@ -34,7 +35,7 @@ const FRASES = {
       await p.focus('#swap'); await p.keyboard.press('/');
       assert.equal(await aberta(p), true); assert.equal(await foco(p), 'search');
       await p.keyboard.press('ArrowDown'); assert.equal(await foco(p), '/pdf/');
-      await p.keyboard.press('End'); assert.equal(await foco(p), '/3d/');
+      await p.keyboard.press('End'); assert.equal(await foco(p), '/eisenhower/');
       await p.keyboard.press('Home'); assert.equal(await foco(p), '/pdf/');
       await p.keyboard.press('ArrowUp'); assert.equal(await foco(p), 'search');
       await p.keyboard.type('sen'); await p.keyboard.press('ArrowDown'); await p.keyboard.type('ha');
@@ -66,6 +67,7 @@ const FRASES = {
       for (const u of diretos) {
         const q = await ctx.newPage(); await q.goto(base + u); const k = u.split('#')[1];
         if (u.startsWith('/pdf/')) await q.waitForFunction(() => [...document.querySelectorAll('#tools, #workspace, #compressor')].some(e => !e.hidden && e.offsetParent), null, { timeout: 8000 }).catch(() => { throw Error(u + ' não abriu a operação'); });
+        else if (u.startsWith('/dias-uteis/')) { await q.waitForSelector('html[data-du-pronto="1"]'); await q.waitForTimeout(150); const y = await q.evaluate(k => document.getElementById(k).getBoundingClientRect().top, k); assert.ok(y > -5 && y < 640, `${u} parou em ${y}`); }
         else assert.equal(await q.evaluate(() => document.getElementById('from').value + '-' + document.getElementById('to').value), k, u);
         await q.close();
       }
@@ -98,19 +100,40 @@ const FRASES = {
     await passo('catálogo: "/" vai ao campo da página, que entende os mesmos sinônimos', async () => {
       const { ctx, p } = await nova({}, '/'); await p.keyboard.press('/');
       assert.equal(await aberta(p), false); assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-qb-search')), true);
-      const visiveis = async t => { await p.fill('[data-qb-search]', t); return p.$$eval('[data-qb-item]', as => as.filter(a => !a.hidden).map(a => a.getAttribute('href'))); };
-      assert.deepEqual(await visiveis(''), ['/pdf/', '/diceware/', '/senhas/', '/unidades/', '/diagramas/', '/3d/']);
+      const visiveis = async t => { await p.fill('[data-qb-search]', t); return p.$$eval('[data-qb-item]', as => as.filter(a => !a.hidden).map(a => a.querySelector('a').getAttribute('href'))); };
+      assert.deepEqual(await visiveis(''), ['/pdf/', '/diceware/', '/senhas/', '/unidades/', '/diagramas/', '/3d/', '/dias-uteis/', '/eisenhower/']);
       assert.deepEqual(await visiveis('juntar dois pdfs'), ['/pdf/']); assert.deepEqual(await visiveis('password'), ['/senhas/']);
       assert.deepEqual(await visiveis('ordenar tamanho'), ['/pdf/']); assert.ok((await visiveis('idade')).includes('/unidades/'), 'trecho no meio da palavra continua valendo');
       assert.deepEqual(await visiveis('bolo de cenoura'), []); assert.equal(await p.locator('[data-qb-empty]').isVisible(), true);
       await p.click('[data-qb-clear]'); await p.click('[data-qb-filter="seguranca"]'); assert.equal(await p.locator('[data-qb-item]:not([hidden])').count(), 2);
+      await p.click('[data-qb-filter="todas"]'); await p.fill('[data-qb-search]', 'virar página'); assert.equal(await p.locator('.cat-tarefas .is-hit').textContent(), 'Girar PDF', 'a tarefa certa fica marcada');
+      await p.focus('[data-qb-search]'); await p.keyboard.press('Enter'); await p.waitForURL('**/pdf/#rotate'); await p.goto(base + '/');
       await p.keyboard.press('Control+k'); assert.equal(await aberta(p), true); await ctx.close();
+    });
+    await passo('prévia ao lado: exemplos sem texto, ferramenta escolhida, e nada da busca anterior quando não há resultado', async () => {
+      const { ctx, p } = await nova({}, '/unidades/'); await p.click('[data-qb-open]');
+      const ve = s => p.locator(s).isVisible(), imagem = () => p.$$eval('[data-qb-tela] img', is => is.filter(i => i.checkVisibility()).map(i => i.dataset.view));
+      const neutro = async quando => { assert.equal(await ve('[data-qb-dica]'), true, quando); assert.equal(await ve('[data-qb-tela]'), false, quando); assert.equal(await ve('.k-abrir'), false, quando + ': o Enter não abre nada'); };
+      await neutro('ao abrir');
+      await p.keyboard.press('ArrowDown'); assert.deepEqual(await imagem(), ['/pdf/']); assert.equal(await ve('.k-abrir'), true); assert.equal(await ve('[data-qb-dica]'), false);
+      await p.keyboard.press('ArrowUp'); await neutro('de volta ao campo');
+      await p.fill('[data-qb-go]', 'prazo'); assert.deepEqual(await imagem(), ['/dias-uteis/']); assert.equal(await p.textContent('[data-view-name]'), 'Somar dias úteis');
+      await p.hover('.qb-go-list a[href="/dias-uteis/"]'); assert.equal(await p.textContent('[data-view-name]'), 'Dias úteis e feriados');
+      await p.fill('[data-qb-go]', 'pra'); await p.fill('[data-qb-go]', 'prazo'); await p.waitForTimeout(150); assert.equal(await p.textContent('[data-view-name]'), 'Somar dias úteis', 'ponteiro parado não muda a prévia');
+      await p.mouse.move(5, 5); assert.equal(await p.textContent('[data-view-name]'), 'Somar dias úteis', 'sem o ponteiro, volta ao que o Enter abre');
+      await p.fill('[data-qb-go]', 'bolo <b>de</b> cenoura'); await neutro('sem resultado'); assert.equal(await ve('.k-lista'), false);
+      assert.equal(await p.textContent('[data-qb-none-q]'), 'bolo <b>de</b> cenoura'); assert.equal(await p.locator('[data-qb-none]').isVisible(), true);
+      await p.keyboard.press('Enter'); assert.equal(await aberta(p), true); assert.ok(p.url().endsWith('/unidades/'));
+      await p.click('[data-qb-reset]'); assert.equal(await foco(p), 'search'); assert.equal(await p.inputValue('[data-qb-go]'), ''); assert.equal(await p.locator('.qb-go-list a:visible').count(), 8);
+      for (const b of await p.$$('[data-qb-ex]')) { await b.click(); assert.ok(await p.locator('.qb-go-list .is-hit').count(), 'todo exemplo encontra algo'); await p.fill('[data-qb-go]', ''); }
+      for (const src of await p.$$eval('[data-qb-tela] img', is => is.map(i => i.src))) assert.equal((await p.request.get(src)).status(), 200, src);
+      await ctx.close();
     });
     await passo('celular: janela no topo, campo sempre visível, menu preservado', async () => {
       for (const width of [320, 390]) {
         const { ctx, p } = await nova({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true }, '/unidades/');
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
-        await p.tap('.qb-menu-btn'); assert.equal(await p.locator('.qb-mobile-nav a').count(), 7); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
+        await p.tap('.qb-menu-btn'); assert.equal(await p.locator('.qb-mobile-nav nav a').count(), 9); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
         await p.tap('[data-qb-open]'); await p.waitForTimeout(260);
         assert.equal(await p.locator('.qb-mobile-nav').isVisible(), false, 'o menu fecha quando a busca abre'); assert.equal(await foco(p), 'search');
         await p.evaluate(() => { const v = window.visualViewport; Object.defineProperty(v, 'height', { value: 464, configurable: true }); v.dispatchEvent(new Event('resize')); });
@@ -118,6 +141,20 @@ const FRASES = {
         assert.ok(c.topo === 0 && c.base <= 465 && c.campo < 40 && c.fechar <= width && Math.round(c.larg) === width, JSON.stringify(c));
         await p.tap('[data-qb-close]'); assert.equal(await aberta(p), false); await ctx.close();
       }
+    });
+    await passo('computador: a imagem ao lado acompanha o item e a altura não muda', async () => {
+      const { ctx, p } = await nova({}, '/unidades/'); await p.keyboard.press('Control+k');
+      const v = () => p.evaluate(() => ({ h: document.querySelector('[data-qb-launch]').offsetHeight, nome: document.querySelector('[data-view-name]').textContent, img: [...document.querySelectorAll('.qb-launch-view img')].filter(i => i.checkVisibility()).map(i => i.dataset.view).join() }));
+      const a = await v(); assert.deepEqual([a.nome, a.img], ['', ''], 'nada escolhido ao abrir');
+      await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); assert.equal((await v()).img, '/diceware/');
+      await p.keyboard.type('mm para polegadas'); const b = await v(); assert.deepEqual([b.nome, b.img, b.h], ['Milímetros em polegadas', '/unidades/', a.h]);
+      await p.fill(campo, 'bolo de cenoura'); assert.equal((await v()).h, a.h); await ctx.close();
+    });
+    await passo('celular: tema e site da quebec no menu, que fica fixo no topo', async () => {
+      const { ctx, p } = await nova({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }, '/unidades/');
+      await p.evaluate(() => scrollTo(0, 600)); assert.equal(await p.evaluate(() => Math.round(document.querySelector('.qb-header').getBoundingClientRect().top)), 0);
+      await p.tap('.qb-menu-btn'); await p.tap('.qb-mobile-nav [data-qb-theme-set="dark"]'); assert.equal(await p.getAttribute('html', 'data-theme'), 'dark'); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), true);
+      await p.keyboard.press('Escape'); assert.equal(await p.locator('.qb-mobile-nav').isVisible(), false); assert.equal(await p.evaluate(() => document.activeElement.className), 'qb-menu-btn'); await ctx.close();
     });
     await passo('movimento: clique tem transição, teclado e movimento reduzido não deslocam', async () => {
       for (const [opts, tecla, desloca] of [[{}, false, true], [{}, true, false], [{ reducedMotion: 'reduce' }, false, false]]) {
@@ -142,7 +179,7 @@ const FRASES = {
       const { ctx, p } = await nova({}, '/unidades/');
       for (const w of [320, 360, 390, 600, 768, 860, 861, 960, 1024, 1100, 1101, 1280, 1440]) {
         await p.setViewportSize({ width: w, height: 800 });
-        const r = await p.evaluate(() => { const v = [...document.querySelectorAll('.qb-header .qb-container > *')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return { cabe: document.documentElement.scrollWidth <= innerWidth, soltos: v.every((a, i) => !i || a.left >= v[i - 1].right - .5), linha: Math.max(...v.map(a => a.height)) <= 64 }; });
+        const r = await p.evaluate(() => { const v = [...document.querySelectorAll('.qb-header .qb-container > *')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return { cabe: document.documentElement.scrollWidth <= innerWidth, soltos: v.every((a, i) => !i || a.left >= v[i - 1].right - .5), linha: Math.max(...v.map(a => a.height)) <= 80 }; });
         assert.deepEqual(r, { cabe: true, soltos: true, linha: true }, w + ' px');
       }
       await ctx.close();

@@ -46,6 +46,28 @@ assert.equal(M.feriadoEm('2026-03-01', pe), null, 'PE não usa mais o 1º doming
 assert.equal(M.feriadoEm('2026-06-24', pe), null, 'São João não é feriado estadual em PE');
 const ac = M.criarCalendario(dados, { uf: 'AC' });
 assert.equal(nome(ac, '2026-01-20'), 'Dia do Católico'); assert.equal(nome(ac, '2026-01-23'), 'Dia do Evangélico');
+// Homologação de 01/01/2027: feriados estaduais conferidos na lei que os cria ou extingue.
+const uf = sigla => M.criarCalendario(dados, { uf: sigla });
+assert.equal(nome(uf('AC'), '2027-11-17'), 'Tratado de Petrópolis', 'Lei AC 57/1965');
+assert.equal(nome(uf('MA'), '2027-03-08'), 'Dia Internacional da Mulher', 'feriado no MA desde 19/03/2026');
+assert.equal(M.feriadoEm('2024-03-08', uf('MA')), null, 'antes da lei não era feriado');
+assert.equal(M.feriadoEm('2027-07-26', uf('PB')), null, 'extinto pela Lei PB 10.601/2015');
+assert.equal(nome(uf('PB'), '2027-08-05'), 'Nossa Senhora das Neves');
+assert.equal(M.feriadoEm('2028-12-19', uf('PR')), null, 'Lei PR 18.384/2014: não é feriado civil');
+assert.equal(M.feriadoEm('2027-06-18', uf('RO')), null, 'STF, ADI 3.940');
+assert.equal(M.feriadoEm('2027-03-18', uf('TO')), null, 'Lei TO 2.013/2009');
+assert.equal(nome(uf('TO'), '2028-08-15'), 'Senhor do Bonfim', 'Lei TO 4.509/2024');
+assert.equal(M.somarDiasUteis('2027-07-23', 1, uf('PB')), '2027-07-26');
+assert.equal(M.somarDiasUteis('2027-12-07', 1, uf('AM')), '2027-12-08', '8/12 é municipal em Manaus (Lei 496/1999)');
+assert.equal(M.somarDiasUteis('2027-12-07', 1, uf('MA')), '2027-12-08', '8/12 é municipal no MA (Decreto MA 43.013/2026)');
+// Data conferida que é municipal, facultativa ou extinta não pode voltar como feriado estadual.
+const ajustes = JSON.parse(readFileSync(new URL('../dias-uteis/feriados-ajustes.json', import.meta.url), 'utf8'));
+assert.ok(ajustes.conferidos.length >= 8);
+for (const c of ajustes.conferidos) {
+  assert.ok(['municipal', 'facultativo', 'extinto', 'comemorativo'].includes(c.natureza) && c.fonte, `${c.uf} ${c.mmdd}`);
+  assert.equal(M.feriadoEm(`2027-${c.mmdd}`, uf(c.uf)), null, `${c.uf} ${c.mmdd} não é feriado estadual`);
+}
+assert.equal(M.somarDiasUteis('2027-03-05', 1, uf('MA')), '2027-03-09');
 
 // ---- Motor: casos do plano ----
 assert.equal(M.somarDiasUteis('2026-11-19', 1, BA), '2026-11-23', 'pula a Consciência Negra e o fim de semana');

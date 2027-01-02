@@ -1,4 +1,4 @@
-/* quebec — comportamento mínimo dos componentes (v1.3). Sem dependências. Carregar com defer, depois de bundle.css.
+/* quebec — comportamento mínimo dos componentes (v3.0). Sem dependências. Carregar com defer, depois de bundle.css.
    v1.2: ano do rodapé ([data-qb-year]) e a API window.QB (status, drop, copy) para as páginas de ferramenta.
    v1.3: janela de busca de ferramentas e tarefas ([data-qb-open], [data-qb-launch]). */
 (function () {
@@ -8,14 +8,16 @@
   function savedTheme() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function applyTheme() {
     var s = savedTheme();
-    root.setAttribute('data-theme', s === 'light' || s === 'dark' ? s : (mq.matches ? 'dark' : 'light'));
+    var now = s === 'light' || s === 'dark' ? s : (mq.matches ? 'dark' : 'light');
+    root.setAttribute('data-theme', now);
+    document.querySelectorAll('[data-qb-theme-toggle]').forEach(function (b) { b.setAttribute('aria-label', now === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'); });
     var cur = s === 'light' || s === 'dark' ? s : 'system';
     document.querySelectorAll('[data-qb-theme-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-qb-theme-set') === cur)); });
   }
   mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme);
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-qb-theme-set]'); if (!b) return;
-    var v = b.getAttribute('data-qb-theme-set');
+    var b = e.target.closest('[data-qb-theme-set], [data-qb-theme-toggle]'); if (!b) return;
+    var v = b.getAttribute('data-qb-theme-set') || (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     try { v === 'system' ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, v); } catch (err) {}
     applyTheme();
   });
@@ -31,7 +33,8 @@
     if (btn) { setMenu(btn, btn.getAttribute('aria-expanded') !== 'true'); return; }
     document.querySelectorAll('.qb-menu-btn[aria-expanded="true"]').forEach(function (b) {
       var p = document.getElementById(b.getAttribute('aria-controls'));
-      if (p && !p.contains(e.target)) setMenu(b, false);
+      /* Fecha ao tocar fora ou ao escolher um item; trocar o tema mantém o menu aberto. */
+      if (p && (!p.contains(e.target) || e.target.closest('a'))) setMenu(b, false);
     });
   });
   document.addEventListener('keydown', function (e) {
@@ -71,25 +74,35 @@
   function initCatalog(cat) {
     var input = cat.querySelector('[data-qb-search]'), chips = cat.querySelectorAll('[data-qb-filter]'),
         items = cat.querySelectorAll('[data-qb-item]'), empty = cat.querySelector('[data-qb-empty]'),
-        status = cat.querySelector('[data-qb-status]'), active = 'todas';
+        status = cat.querySelector('[data-qb-status]'), active = 'todas', first = null;
     function run() {
       var q = norm(input ? input.value.trim() : ''), words = terms(q), n = 0;
       function filter(typo) {
         n = 0;
         items.forEach(function (it) {
-          var hay = it._qbTerms = it._qbTerms || split(it.getAttribute('data-search')).concat(known(it.getAttribute('href')));
+          var hay = it._qbTerms = it._qbTerms || split(it.getAttribute('data-search')).concat(known(it.querySelector('a').getAttribute('href')), split(it.querySelector('b').textContent));
           var ok = (active === 'todas' || it.getAttribute('data-category') === active) &&
                    (!q || norm(it.getAttribute('data-search') || it.textContent).indexOf(q) > -1 || (words.length > 0 && words.every(function (w) { return find(hay, w, typo) > -1; })));
           it.hidden = !ok; if (ok) n++;
         });
       }
       filter(false); if (!n) filter(true);
+      /* As tarefas que combinam ficam marcadas; Enter abre a primeira, ou a ferramenta. */
+      first = null;
+      items.forEach(function (it) {
+        it.querySelectorAll('.cat-tarefas a').forEach(function (a) {
+          var hit = !it.hidden && words.length > 0 && words.every(function (w) { return find(split(a.textContent).concat(split(a.getAttribute('data-search'))), w, false) > -1; });
+          a.classList.toggle('is-hit', hit); if (hit && !first) first = a;
+        });
+      });
+      if (q && !first) first = Array.prototype.filter.call(items, function (it) { return !it.hidden; }).map(function (it) { return it.querySelector('a'); })[0];
       if (empty) { empty.hidden = n > 0; var qq = empty.querySelector('[data-qb-query]'); if (qq) qq.textContent = input ? input.value.trim() : ''; }
       if (status) status.textContent = n === 0 ? 'Nenhuma ferramenta encontrada' : n === 1 ? '1 ferramenta encontrada' : n + ' ferramentas encontradas';
     }
     function select(key) { active = key; chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-qb-filter') === key)); }); run(); }
     chips.forEach(function (c) { c.addEventListener('click', function () { select(c.getAttribute('data-qb-filter')); }); });
     if (input) input.addEventListener('input', run);
+    if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && first && !e.isComposing) { e.preventDefault(); first.click(); } });
     cat.querySelectorAll('[data-qb-clear]').forEach(function (b) { b.addEventListener('click', function () { if (input) input.value = ''; select('todas'); if (input) input.focus(); }); });
     run();
   }
@@ -103,6 +116,7 @@
     var items = Array.prototype.map.call(list.querySelectorAll('a'), function (a, i) {
       return { a: a, li: a.parentNode, i: i, task: a.hasAttribute('data-qb-task'), name: split(a.querySelector('b').textContent), terms: split(a.getAttribute('data-search')) };
     });
+    var view = d.querySelector('[data-qb-tela]'), pick = null; /* pick: o que o Enter abre */
     function shown() { return Array.prototype.filter.call(list.querySelectorAll('a'), function (a) { return !a.parentNode.hidden; }); }
     function match(words, typo) {
       return items.filter(function (it) {
@@ -126,9 +140,28 @@
       hits.concat(items.filter(function (it) { return hits.indexOf(it) < 0; })).forEach(function (it, n) { if (n < hits.length) it.li.hidden = false; list.appendChild(it.li); });
       if (words.length && hits[0]) hits[0].li.classList.add('is-hit');
       none.hidden = hits.length > 0;
+      d.classList.toggle('is-none', !hits.length);
+      d.querySelector('[data-qb-none-q]').textContent = input.value.trim();
+      pick = words.length && hits[0] ? hits[0].a : null; show(pick);
       status.textContent = !hits.length ? 'Nenhum resultado' : (hits.length === 1 ? '1 resultado' : hits.length + ' resultados') + (words.length ? '. Enter abre ' + hits[0].a.querySelector('b').textContent : '');
     }
+    /* Ao lado da lista, uma imagem real da ferramenta que vai abrir. Sem nada escolhido ou sem resultado, exemplos do que escrever. */
+    function show(a) {
+      view.hidden = !a; d.querySelector('[data-qb-dica]').hidden = !!a; d.classList.toggle('is-idle', !a);
+      if (!a) return;
+      var k = a.getAttribute('data-view') || a.getAttribute('href').split('#')[0], name = a.querySelector('b').textContent, desc = a.querySelector('small').textContent;
+      view.querySelectorAll('img').forEach(function (i) { i.hidden = i.getAttribute('data-view') !== k; });
+      view.querySelector('[data-view-name]').textContent = name; view.querySelector('[data-view-desc]').textContent = desc;
+    }
+    function at() { var f = document.activeElement; return list.contains(f) ? f : pick; }
+    function write(t) { input.value = t; run(); input.focus(); }
     input.addEventListener('input', run);
+    input.addEventListener('focus', function () { show(pick); });
+    list.addEventListener('focusin', function (e) { show(e.target.closest('a')); });
+    /* Só quando o ponteiro anda: a lista que muda sob ele, parado, não troca a imagem do item que o Enter abre. */
+    var last = '';
+    list.addEventListener('mousemove', function (e) { var a = e.target.closest('a'), xy = e.clientX + ',' + e.clientY; if (a && xy !== last) show(a); last = xy; });
+    list.addEventListener('mouseleave', function () { show(at()); });
     d.addEventListener('keydown', function (e) {
       var v = shown(), i = v.indexOf(document.activeElement), on = document.activeElement === input, to = null;
       /* Esc fecha de primeira: sem isto, o campo de busca só limparia o texto. */
@@ -149,7 +182,9 @@
         d.close();
         /* A mesma tarefa de novo: o endereço não muda, então a página é avisada aqui. */
         if (a.hash && a.href === location.href) { e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
-      } else if (e.target === d || e.target.closest('[data-qb-close]')) d.close();
+      } else if (e.target.closest('[data-qb-ex]')) write(e.target.closest('[data-qb-ex]').textContent);
+      else if (e.target.closest('[data-qb-reset]')) write('');
+      else if (e.target === d || e.target.closest('[data-qb-close]')) d.close();
     });
     d._qbReset = function () { input.value = ''; run(); };
     run();
