@@ -1,4 +1,4 @@
-/* quebec — tokens 3.0.0 (direção B.1). Base neutra; o azul quebec marca a ação, a seleção, o resultado e a assinatura.
+/* quebec — tokens 3.4.0 (vitrine, sobre a B.1). Base neutra; o azul quebec marca a ação, a seleção, o resultado e a assinatura.
    Alterações feitas aqui; replicar no tokens.json do design system antes de gerar outra versão. */
 @font-face { font-family: 'Schibsted Grotesk'; src: url('fonts/SchibstedGrotesk-var.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; src: url('fonts/JetBrainsMono-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
@@ -7,7 +7,7 @@
   --navy-800: #102D50;
   --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-sunken: #F5F5F5;
+  --surface-sunken: #F4F6F9;
   --surface-tint: #E8EDF3;
   --text: #141414;
   --text-muted: #5C5C5C;
@@ -32,6 +32,25 @@
   --veil: rgba(20,20,20,0.5);
   --shadow-sm: none;
   --shadow-md: 0 24px 64px -16px rgba(16,45,80,0.35);
+  /* Produtos. Fundo suave de cada um, com versão escura. */
+  --title: var(--navy-800);
+  --band-dim: #7F9BBB;
+  --band-hover: #1C4778;
+  --p-klipper: #BFD6EE;
+  --p-flowcalc: #DDEFF5;
+  --p-arquivo: #DDEFE6;
+  /* Cenas do carrossel: iguais nos dois temas, como as capturas. */
+  --cena-klipper: #BFD6EE;
+  --cena-3d: #EEF3FA;
+  --cena-pdf: #F7D5CB;
+  --cena-prazo: #FFDE80;
+  --cena-texto: #141414;
+  --cena-papel: #FFFFFF;
+  --cena-apoio: #5C6670;
+  --cena-marca: #DDE9F6;
+  --moldura: #0A0E16;
+  --sombra-tela: 0 30px 60px -18px rgba(11,31,56,0.5);
+  --app-borda: rgba(16,45,80,0.12);
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -54,6 +73,11 @@
   --on-success: #0B2038;
   --veil: rgba(0,0,0,0.65);
   --shadow-md: 0 24px 64px -12px rgba(0,0,0,0.7);
+  --title: var(--text);
+  --p-klipper: #1F3A5A;
+  --p-flowcalc: #173642;
+  --p-arquivo: #1A3529;
+  --app-borda: rgba(255,255,255,0.16);
   color-scheme: dark;
 }
 :root {
@@ -73,6 +97,7 @@
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+  --radius-2xl: 28px;
   --radius-full: 999px;
   --container: 1240px;
   --container-narrow: 760px;
@@ -90,7 +115,7 @@
   --size-head: 28px;
   --size-section: clamp(34px, 4.4vw, 60px);
   --size-result: clamp(40px, 5.6vw, 80px);
-  --size-hero: clamp(46px, 6.7vw, 96px);
+  --size-hero: clamp(42px, 9vw + 12px, 88px);
   --font-display: "Schibsted Grotesk", system-ui, sans-serif;
   --font-sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;

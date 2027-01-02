@@ -3,7 +3,7 @@ import * as M from './modelo.js?v=1';
 
 const CHAVE = 'qb.eisenhower.v1';
 const CHAVE_VER = 'qb.eisenhower.verConcluidas';
-const ICONES = '/assets/quebec/icons.svg?v=3.3.0';
+const ICONES = '/assets/quebec/icons.svg?v=3.4.0';
 const $ = id => document.getElementById(id);
 const el = { matriz: $('matriz'), resumo: $('resumo'), status: $('status'), ver: $('ver-concluidas'), copiar: $('copiar-md'),
   exportar: $('exportar'), importar: $('importar'), limpar: $('limpar'),

@@ -37,14 +37,14 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     await page.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
     const cache = await page.evaluate(async () => {
       const names = await caches.keys();
-      const name = names.find(n => n.startsWith('diceware-pwa-v25'));
+      const name = names.find(n => n.startsWith('diceware-pwa-v26'));
       if (!name) return {name, paths:[]};
       const c = await caches.open(name);
       const home = await c.match('/diceware/');
       return {name, paths:(await c.keys()).map(r=>new URL(r.url).pathname),
         canonical: home && !home.redirected && home.ok, csp:home?.headers.get('content-security-policy')};
     });
-    assert.ok(cache.name && cache.paths.includes('/diceware/app.js') && cache.paths.includes('/assets/quebec/theme-head.js'));
+    assert.ok(cache.name && cache.paths.includes('/diceware/app.js') && cache.paths.includes('/assets/quebec/theme-head.js') && cache.paths.includes('/assets/quebec/apps.svg'));
     assert.ok(cache.canonical, 'Fallback offline deve ser canônico e não redirecionado');
     assert.ok(cache.csp?.includes("connect-src 'none'"), 'CSP restritiva deve permanecer no HTML em cache');
     assert.ok(!cache.paths.includes('/diceware/index.html'), 'Não guardar redirect do index.html');
