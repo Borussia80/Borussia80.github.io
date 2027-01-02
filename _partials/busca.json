@@ -5,7 +5,7 @@
       "icone": "doc",
       "categoria": "documentos",
       "nome": "Ferramentas PDF",
-      "descricao": "Unir, dividir, comprimir e converter",
+      "descricao": "Una, comprima, edite e converta PDFs",
       "termos": "pdf documento arquivo papel converter editar"
     },
     {
@@ -13,7 +13,7 @@
       "icone": "dice",
       "categoria": "seguranca",
       "nome": "Diceware",
-      "descricao": "Frase-senha com palavras sorteadas",
+      "descricao": "Crie uma frase-senha com palavras sorteadas",
       "termos": "frase-senha frase senha passphrase palavras portugues memoravel memorizar lembrar decorar facil segura seguranca offline"
     },
     {
@@ -21,7 +21,7 @@
       "icone": "key",
       "categoria": "seguranca",
       "nome": "Senhas aleatórias",
-      "descricao": "Tamanho e caracteres à sua escolha",
+      "descricao": "Gere senhas com tamanho e caracteres à escolha",
       "termos": "senha password codigo gerador gerar criar forte segura aleatoria letras numeros simbolos wifi seguranca"
     },
     {
@@ -29,7 +29,7 @@
       "icone": "swap",
       "categoria": "conversao",
       "nome": "Conversor de unidades",
-      "descricao": "Comprimento, massa, temperatura",
+      "descricao": "Converta medidas com o cálculo à vista",
       "termos": "unidade converter conversao medida comprimento distancia massa peso temperatura volume area polegada milimetro centimetro metro quilometro milha pe libra onca quilo grama tonelada galao litro hectare celsius fahrenheit kelvin"
     },
     {
@@ -37,7 +37,7 @@
       "icone": "diagram",
       "categoria": "documentos",
       "nome": "Editor de diagramas",
-      "descricao": "Fluxogramas com saída em SVG ou PNG",
+      "descricao": "Crie fluxogramas e exporte em SVG ou PNG",
       "termos": "diagrama fluxograma fluxo organograma processo esquema mermaid sequencia estados desenhar desenho svg png"
     },
     {
@@ -45,7 +45,7 @@
       "icone": "cube",
       "categoria": "engenharia",
       "nome": "Visualizador 3D",
-      "descricao": "STL, OBJ, PLY e GLB, com dimensões",
+      "descricao": "Abra modelos 3D e confira as dimensões",
       "termos": "3d cad stl obj ply glb modelo peca solido malha impressao dimensoes medir medida abrir ver engenharia"
     },
     {
@@ -53,7 +53,7 @@
       "icone": "check",
       "categoria": "controle",
       "nome": "Dias úteis e feriados",
-      "descricao": "Prazos e feriados de cada estado",
+      "descricao": "Calcule prazos e consulte feriados por estado",
       "termos": "dias dia util uteis feriado feriados prazo prazos calendario data datas vencimento nacional estadual estado mapa ponte folga"
     },
     {
@@ -61,7 +61,7 @@
       "icone": "grid",
       "categoria": "produtividade",
       "nome": "Matriz de Eisenhower",
-      "descricao": "Tarefas por urgência e importância",
+      "descricao": "Organize suas tarefas por prioridade",
       "termos": "matriz eisenhower tarefa tarefas afazeres pendencias prioridade prioridades urgente importante produtividade organizar quadrantes lista"
     }
   ],
@@ -77,14 +77,14 @@
       "href": "/pdf/#compress",
       "icone": "compress",
       "nome": "Comprimir PDF",
-      "descricao": "Reduza o tamanho mantendo o texto ou recompactando as páginas",
+      "descricao": "Reduza o tamanho do PDF com duas opções de compressão",
       "termos": "comprimir compactar reduzir diminuir encolher otimizar menor leve pesado tamanho email anexo"
     },
     {
       "href": "/pdf/#split",
       "icone": "split",
       "nome": "Dividir PDF",
-      "descricao": "Separe páginas por intervalos em um ZIP",
+      "descricao": "Separe intervalos de páginas em arquivos PDF",
       "termos": "dividir separar partir quebrar cortar desmembrar split paginas"
     },
     {
@@ -119,7 +119,7 @@
       "href": "/pdf/#pdfToPng",
       "icone": "image-export",
       "nome": "PDF para imagem",
-      "descricao": "Exporte páginas em PNG ou JPG, uma ou várias",
+      "descricao": "Salve uma ou mais páginas em PNG ou JPG",
       "termos": "pdf imagem imagens foto jpg jpeg png converter transformar exportar"
     },
     {
@@ -231,21 +231,21 @@
       "href": "/dias-uteis/#t-somar",
       "icone": "check",
       "nome": "Somar dias úteis",
-      "descricao": "Data inicial mais um número de dias úteis",
+      "descricao": "Encontre a data após o prazo informado",
       "termos": "somar adicionar calcular prazo vencimento data dias uteis"
     },
     {
       "href": "/dias-uteis/#t-contar",
       "icone": "check",
       "nome": "Contar dias úteis",
-      "descricao": "Quantos dias úteis há entre duas datas",
+      "descricao": "Calcule os dias úteis entre duas datas",
       "termos": "contar quantos quantidade entre datas intervalo dias uteis"
     },
     {
       "href": "/dias-uteis/#t-feriados",
       "icone": "check",
       "nome": "Ver feriados do ano",
-      "descricao": "Lista nacional e por estado, com CSV e calendário",
+      "descricao": "Consulte feriados e exporte em CSV ou calendário",
       "termos": "ver lista feriado feriados ano calendario csv ics exportar baixar nacional estadual carnaval"
     }
   ]

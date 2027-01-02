@@ -1,6 +1,6 @@
 {
   "version": "3.3.0",
-  "tagline": "Ferramentas e aplicativos de engenharia e software.",
+  "tagline": "Aplicativos e ferramentas online desenvolvidos no Brasil.",
   "nav": [
     {
       "id": "catalogo",
@@ -64,7 +64,7 @@
       "href": "https://klipper.quebec.com.br/"
     },
     {
-      "label": "FlowCalc · em breve"
+      "label": "FlowCalc · em desenvolvimento"
     }
   ]
 }

@@ -37,7 +37,7 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     await page.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
     const cache = await page.evaluate(async () => {
       const names = await caches.keys();
-      const name = names.find(n => n.startsWith('diceware-pwa-v24'));
+      const name = names.find(n => n.startsWith('diceware-pwa-v25'));
       if (!name) return {name, paths:[]};
       const c = await caches.open(name);
       const home = await c.match('/diceware/');
@@ -50,6 +50,7 @@ const { serve, monitorRequests } = require('./_e2e-base.cjs');
     assert.ok(!cache.paths.includes('/diceware/index.html'), 'Não guardar redirect do index.html');
     await ctx.setOffline(true);
     await page.reload();
+    assert.match(await page.locator('.qb-lead').innerText(), /Gere uma frase-senha/, 'Texto revisado disponível offline');
     await page.locator('#genBtn').click();
     await page.waitForFunction(() => !document.querySelector('#genBtn').disabled && !document.querySelector('#copyBtn').disabled);
     // Também simula reabrir o PWA numa aba nova e atalhos instalados antes da v18.
